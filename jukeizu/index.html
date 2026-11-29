@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>じゅけいずラリー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{
+  --court:#B4532A; --court-2:#D98B61; --court-3:#F0C7AE; --court-4:#FBEDE4;
+  --ball:#D7E94B; --ball-ink:#3B4410; --ball-sh:#A8B82E;
+  --paper:#F6F4EF; --card:#FFFFFF; --ink:#1B2430; --sub:#5A6675; --rule:#DED9D2;
+  --ok:#1E8A55; --ok-bg:#E3F4EA; --ng:#C2413A; --ng-bg:#FBE7E5; --hint-bg:#FFF6D6; --hint:#7A5A00;
+  --btn:#FFFFFF; --btn-b:#D3CBC2; --edge:#8A939E; --ghost:#C9CED4;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --court:#D9784C; --court-2:#9C5534; --court-3:#5E3624; --court-4:#2C1E17;
+    --paper:#14120F; --card:#1F1B17; --ink:#EEE9E3; --sub:#ABA196; --rule:#3A332C;
+    --ok:#4CC486; --ok-bg:#12301F; --ng:#F07A70; --ng-bg:#3A1B19; --hint-bg:#3A3112; --hint:#F2D675;
+    --btn:#26211C; --btn-b:#4A4037; --edge:#7C746B; --ghost:#4A4540;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --court:#D9784C; --court-2:#9C5534; --court-3:#5E3624; --court-4:#2C1E17;
+  --paper:#14120F; --card:#1F1B17; --ink:#EEE9E3; --sub:#ABA196; --rule:#3A332C;
+  --ok:#4CC486; --ok-bg:#12301F; --ng:#F07A70; --ng-bg:#3A1B19; --hint-bg:#3A3112; --hint:#F2D675;
+  --btn:#26211C; --btn-b:#4A4037; --edge:#7C746B; --ghost:#4A4540;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:18px;line-height:1.7;padding-inline:16px;padding-block:0 48px;margin:0;touch-action:manipulation}
+.wrap{max-width:820px;margin:0 auto}
+h1,h2,.disp{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+button:disabled{opacity:.35;cursor:default}
+[hidden]{display:none!important}
+
+.court{background:var(--court);color:#fff;border-radius:0 0 22px 22px;margin-inline:-16px;padding:16px 20px 14px;position:relative;overflow:hidden}
+.court::before{content:"";position:absolute;inset:10px 14px;border:2px solid rgba(255,255,255,.35);border-top:none;border-radius:0 0 12px 12px;pointer-events:none}
+.court::after{content:"";position:absolute;left:50%;top:0;bottom:10px;border-left:2px solid rgba(255,255,255,.25)}
+.court-in{position:relative;z-index:1;max-width:820px;margin:0 auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.court h1{margin:0;font-size:26px;font-weight:900;letter-spacing:.04em;line-height:1.3}
+.court .tag{font-size:13px;opacity:.9}
+.court a{color:#fff}
+.ballicon{width:30px;height:30px;border-radius:50%;background:var(--ball);position:relative;flex:none;overflow:hidden;box-shadow:inset -3px -3px 0 rgba(0,0,0,.12)}
+.ballicon::before,.ballicon::after{content:"";position:absolute;width:30px;height:30px;border:2px solid #fff;border-radius:50%;top:0}
+.ballicon::before{left:-19px}.ballicon::after{left:19px}
+.tabs{margin-left:auto;display:flex;gap:6px;position:relative;z-index:1}
+.tab{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:40px}
+.tab[aria-selected="true"]{background:#fff;color:var(--court);border-color:#fff}
+
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:18px;margin-top:16px}
+.panel h2{margin:0 0 8px;font-size:19px}
+.lab{font-size:13px;color:var(--sub);letter-spacing:.06em;font-weight:700}
+.note{font-size:14px;color:var(--sub)}
+
+.modes{display:grid;gap:12px;margin-top:16px}
+@media(min-width:640px){.modes{grid-template-columns:1fr 1fr}}
+.mode{display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:16px;min-height:96px}
+.mode:active{transform:translateY(1px)}
+.mode .num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px}
+.mode.mix .num{background:var(--ball);color:var(--ball-ink)}
+.mode b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:19px;line-height:1.4}
+.mode span{font-size:14px;color:var(--sub);line-height:1.5;display:block;margin-top:2px}
+.mode i{font-style:normal;font-size:12px;color:var(--court);font-weight:700;display:block;margin-top:4px}
+
+.scorebar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.sb{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--rule);border-radius:999px;padding:6px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+.sb .pt{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:900;min-width:28px;text-align:center}
+.sb .me{color:var(--ok)} .sb .op{color:var(--ng)}
+.sb small{font-size:13px;color:var(--sub);font-weight:700}
+.callnow{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;color:var(--court);font-size:18px}
+.quit{margin-left:auto;background:none;border:1px solid var(--btn-b);border-radius:999px;padding:6px 14px;font-size:14px;min-height:40px}
+
+.qcard{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:18px 18px 20px;margin-top:12px}
+.stg{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--court);border-radius:999px;padding:2px 10px;letter-spacing:.05em}
+.qtext{font-size:20px;line-height:1.8;margin:8px 0 4px}
+.qtext b{color:var(--court)}
+.cd{display:inline-grid;place-items:center;width:30px;height:38px;border:2px solid var(--ink);border-radius:6px;font-weight:700;margin:0 2px;background:var(--card);font-family:"Zen Maru Gothic",sans-serif;font-size:20px;line-height:1;vertical-align:middle}
+
+.pathbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.slot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.slot small{font-size:12px;color:var(--sub);font-weight:700}
+.slot .bx{width:52px;height:52px;border-radius:50%;border:3px dashed var(--btn-b);display:grid;place-items:center;font-weight:900;font-size:20px;color:var(--sub)}
+.slot.cur .bx{border-color:var(--court);border-style:solid;background:var(--court-4);color:var(--court)}
+.arrow{color:var(--sub);font-size:20px;margin-top:14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:8px;border:2px solid var(--btn-b);background:var(--btn);border-radius:14px;padding:8px 14px 8px 8px;min-height:60px;font-weight:700;font-size:18px}
+.opt .dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.tool{border:2px solid var(--btn-b);background:var(--btn);border-radius:999px;padding:8px 16px;font-weight:700;min-height:48px;font-size:16px}
+.tool.main{background:var(--ball);border-color:var(--ball-sh);color:var(--ball-ink);box-shadow:0 3px 0 var(--ball-sh)}
+.found{font-weight:700;margin-top:12px;font-size:15px;color:var(--sub)}
+.found b{color:var(--ink);font-size:20px}
+
+.treewrap{margin-top:10px;background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:8px;overflow-x:auto}
+svg.tree{display:block;max-width:100%;height:auto}
+.tree .th{font-size:12px;fill:var(--sub);text-anchor:middle;font-weight:700}
+.tree .ed{stroke:var(--edge);stroke-width:2}
+.tree .ed.gh{stroke-dasharray:4 4;stroke:var(--ghost)}
+.tree .nd text{text-anchor:middle;font-weight:900;font-family:"Zen Maru Gothic",sans-serif}
+.tree .nd.hl circle{stroke:var(--ball);stroke-width:5}
+.tree .lf{font-size:17px;font-weight:700;fill:var(--ink);font-family:"Zen Maru Gothic",sans-serif}
+.tree .lf.nw{fill:var(--ok)}
+.tree .empty,.tree .ghtx{font-size:14px;fill:var(--sub)}
+
+.msg{margin-top:12px;border-radius:12px;padding:10px 14px;font-weight:700;font-size:17px;line-height:1.6}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.ng{background:var(--ng-bg);color:var(--ng)}
+.msg.hint{background:var(--hint-bg);color:var(--hint)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.boxes{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:14px;font-family:"Zen Maru Gothic",sans-serif}
+.box{display:flex;flex-direction:column;align-items:center;gap:2px}
+.box small{font-size:12px;color:var(--sub);font-weight:700;font-family:"BIZ UDPGothic",sans-serif;white-space:nowrap}
+.box .v{min-width:52px;height:52px;border:3px dashed var(--btn-b);border-radius:12px;display:grid;place-items:center;font-size:24px;font-weight:900;padding:0 6px}
+.box.cur .v{border-style:solid;border-color:var(--court);background:var(--court-4)}
+.box.done .v{border-style:solid;border-color:var(--ok);color:var(--ok)}
+.times{font-size:24px;font-weight:900;color:var(--sub);margin-top:16px}
+
+.kp{margin-top:14px;max-width:360px}
+.kpq{font-weight:700;font-size:18px}
+.kpd{display:flex;align-items:center;gap:6px;margin:8px 0 10px}
+.kpd span{min-width:120px;height:56px;border:3px solid var(--court);border-radius:12px;display:inline-grid;place-items:center;font-family:"Zen Maru Gothic",sans-serif;font-size:30px;font-weight:900;background:var(--card);padding:0 10px}
+.kpd small{font-size:18px;font-weight:700}
+.kpg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpg button{min-height:58px;border-radius:14px;border:2px solid var(--btn-b);background:var(--btn);font-family:"Zen Maru Gothic",sans-serif;font-size:24px;font-weight:900}
+.kpg .kc{font-size:16px}
+.kpg .kok{background:var(--ball);border-color:var(--ball-sh);color:var(--ball-ink);box-shadow:0 3px 0 var(--ball-sh)}
+
+.opbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;max-width:460px}
+.opbtn{min-height:84px;border-radius:18px;border:3px solid var(--btn-b);background:var(--btn);font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px;line-height:1.2}
+.opbtn em{display:block;font-style:normal;font-size:34px}
+.expr{font-family:"Zen Maru Gothic",sans-serif;font-size:24px;font-weight:900;margin-top:12px}
+.tip{margin-top:12px;font-size:15px;border-left:4px solid var(--court-2);padding:4px 10px;color:var(--sub)}
+
+.fb{margin-top:14px;border-radius:16px;padding:14px 16px;border:2px solid var(--rule);background:var(--card)}
+.fb.win{border-color:var(--ok)} .fb.lose{border-color:var(--ng)}
+.fb h3{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:22px}
+.fb.win h3{color:var(--ok)} .fb.lose h3{color:var(--ng)}
+.fb p{margin:6px 0 0}
+.go{display:block;width:100%;margin-top:14px;background:var(--ball);color:var(--ball-ink);border:none;border-radius:16px;padding:14px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:22px;box-shadow:0 4px 0 var(--ball-sh);min-height:60px}
+.go.sub{background:var(--btn);color:var(--ink);border:2px solid var(--btn-b);box-shadow:none;font-size:18px}
+
+#call{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);background:var(--court);color:#fff;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:40px;padding:14px 30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s;z-index:10;white-space:nowrap}
+#call.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#call.opp{background:var(--sub)}
+
+.big{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums}
+.verdict{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;font-weight:700;margin-top:6px}
+ul.miss{margin:6px 0 0;padding-left:20px}
+ul.miss li{margin:6px 0;font-size:15px}
+table.st{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+table.st th,table.st td{border-bottom:1px solid var(--rule);padding:7px 6px;text-align:left;vertical-align:top}
+table.st td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.danger{background:none;border:1px solid var(--ng);color:var(--ng);border-radius:999px;padding:6px 14px;font-size:14px;margin-top:12px;min-height:40px}
+</style>
+</head>
+<body>
+
+<header class="court"><div class="court-in">
+  <div class="ballicon" aria-hidden="true"></div>
+  <div><h1>じゅけいずラリー</h1><div class="tag">場合の数 ・ じゅ形図とせきのほうそく ・ <a href="../">さんすうラリー</a></div></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabKid" aria-selected="true">れんしゅう</button>
+    <button class="tab" role="tab" id="tabParent" aria-selected="false">おうちの人</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section id="home">
+  <div class="panel">
+    <div class="lab">あそびかた</div>
+    <p style="margin:4px 0 0">1問とるたびに1ポイント。テニスと同じで<b>先に4ポイント（2点差）</b>とったら1ゲームの勝ち！<br>
+    まちがえても、ヒントを見てもう1回チャレンジできるよ。</p>
+  </div>
+  <div class="modes">
+    <button class="mode" data-mode="1"><div class="num">1</div><div><b>木をそだてよう</b><span>じゅ形図を自分でかいて、ぜんぶ見つける</span><i id="last1"></i></div></button>
+    <button class="mode" data-mode="2"><div class="num">2</div><div><b>かけ算でかぞえよう</b><span>木を1本だけ見て、かけ算で数える（せきのほうそく）</span><i id="last2"></i></div></button>
+    <button class="mode" data-mode="3"><div class="num">3</div><div><b>たす？ かける？</b><span>「どれか1つ」と「1つずつ」を見分ける</span><i id="last3"></i></div></button>
+    <button class="mode mix" data-mode="mix"><div class="num">★</div><div><b>ミックス</b><span>1〜3がまざって出るよ</span><i id="lastmix"></i></div></button>
+  </div>
+</section>
+
+<section id="play" hidden>
+  <div class="scorebar">
+    <div class="sb"><small>あなた</small><span class="pt me" id="sMe">0</span><small>−</small><span class="pt op" id="sOp">0</span><small id="sOpName"></small></div>
+    <span class="callnow" id="callNow"></span>
+    <button class="quit" id="quit">やめる</button>
+  </div>
+  <div class="qcard" id="qcard"></div>
+</section>
+
+<section id="result" hidden>
+  <div class="panel">
+    <div class="lab">けっか</div>
+    <div class="big" id="rScore"></div>
+    <div class="verdict" id="rVerdict"></div>
+  </div>
+  <div class="panel" id="rMissBox">
+    <h2>もう一度たしかめよう</h2>
+    <ul class="miss" id="rMiss"></ul>
+  </div>
+  <button class="go" id="again">もう1ゲーム！</button>
+  <button class="go sub" id="toHome">メニューにもどる</button>
+</section>
+
+<section id="parent" hidden>
+  <div class="panel">
+    <h2>おうちの人へ</h2>
+    <p class="note" style="margin:0">記録はこのタブレット（ブラウザ）の中だけに保存されます。ポイントは、ヒント1回までで正解すると本人、2回まちがえると相手に入ります（「たす？かける？」は、えらびまちがい1回で相手のポイント）。</p>
+  </div>
+  <div class="panel">
+    <div class="lab">ステージ別</div>
+    <table class="st" id="pStage"></table>
+  </div>
+  <div class="panel">
+    <div class="lab">さいきんのまちがい（新しい順）</div>
+    <table class="st" id="pMiss"></table>
+  </div>
+  <div class="panel">
+    <div class="lab">ゲームの記録（新しい順）</div>
+    <table class="st" id="pGames"></table>
+    <button class="danger" id="clearAll">記録をぜんぶけす</button>
+  </div>
+</section>
+
+</main>
+<div id="call"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[rnd(a.length)];
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+
+/* ---------- 素材 ---------- */
+const COL = ['#2B6CB0', '#C05621', '#2F855A', '#805AD5', '#B83280', '#2C7A7B', '#975A16'];
+const PEOPLE = [
+  { id: 'al', name: 'アルカラス', ch: 'ア' }, { id: 'si', name: 'シナー', ch: 'シ' }, { id: 'zv', name: 'ズベレフ', ch: 'ズ' },
+  { id: 'fr', name: 'フリッツ', ch: 'フ' }, { id: 'me', name: 'メドベージェフ', ch: 'メ' }, { id: 'ru', name: 'ルーネ', ch: 'ル' },
+  { id: 'de', name: 'デミノー', ch: 'デ' }];
+const OPPS = ['シナー', 'アルカラス', 'ジョコビッチ', 'ズベレフ', 'フリッツ', 'デミノー', 'ルーネ'];
+const people = n => shuffle(PEOPLE).slice(0, n).map((p, i) => ({ id: p.id, label: p.ch, name: p.name, color: COL[i] }));
+const digits = ds => ds.map(d => ({ id: 'd' + d, label: String(d), name: String(d), zero: d === 0, color: COL[d % COL.length] }));
+const COIN = [{ id: 'o', label: '表', name: '表', color: '#C05621' }, { id: 'u', label: 'うら', name: 'うら', color: '#2B6CB0' }];
+const CLR = {
+  赤: { color: '#C53030' }, 青: { color: '#2B6CB0' }, 白: { color: '#F4F1EA', tc: '#1B2430', stroke: 1 },
+  黄: { color: '#E2B93B', tc: '#1B2430' }, 黒: { color: '#1F2328' }, 緑: { color: '#2F855A' }
+};
+const colors = (names, pre) => names.map(n => Object.assign({ id: pre + n, label: n, name: n }, CLR[n]));
+const nameList = ops => ops.map(o => o.name).join('・');
+const card = ds => ds.map(d => `<span class="cd">${d}</span>`).join('');
+const mkSpec = (slotNames, opts, o = {}) => ({
+  slots: slotNames.map((n, i) => ({ name: n, opts: o.perSlot ? o.perSlot[i] : opts })),
+  distinct: !!o.distinct, noLead0: !!o.noLead0, join: o.join ?? ''
+});
+function enumerate(sp) {
+  const out = [], L = sp.slots.length;
+  (function rec(path) {
+    if (path.length === L) { out.push(path.slice()); return; }
+    const k = path.length;
+    sp.slots[k].opts.forEach((op, i) => {
+      if (sp.distinct && path.some((pi, lv) => sp.slots[lv].opts[pi].id === op.id)) return;
+      if (sp.noLead0 && k === 0 && op.zero) return;
+      path.push(i); rec(path); path.pop();
+    });
+  })([]);
+  return out;
+}
+const leafText = (sp, p) => p.map((pi, lv) => sp.slots[lv].opts[pi].label).join(sp.join);
+
+/* ---------- ステージ1：木をそだてよう ---------- */
+const S1 = [
+  { key: 'perm3', w: 3, make() {
+    const P = people(3);
+    return { sp: mkSpec(['1番目', '2番目', '3番目'], P, { distinct: true }),
+      text: `${nameList(P)}の3人が、1列にならんで写真をとります。<b>ならび方</b>を ぜんぶ見つけよう。`,
+      after: '1番目は3人、2番目はのこりの2人、3番目は1人。3×2×1＝6 でも計算できるよ。' };
+  } },
+  { key: 'coin2', w: 2, make() {
+    return { sp: mkSpec(['10円玉', '100円玉'], COIN, { join: '・' }),
+      text: '10円玉と100円玉を1まいずつ投げます。<b>表とうらの出かた</b>を ぜんぶ見つけよう。',
+      after: '「10円が表・100円がうら」と「10円がうら・100円が表」はちがう出かた。2×2＝4 通り。' };
+  } },
+  { key: 'coin3', w: 1, make() {
+    return { sp: mkSpec(['10円玉', '50円玉', '100円玉'], COIN, { join: '・' }),
+      text: '10円玉・50円玉・100円玉を1まいずつ投げます。<b>表とうらの出かた</b>を ぜんぶ見つけよう。',
+      after: 'どのコインも2通りだから、2×2×2＝8 通り。' };
+  } },
+  { key: 'card2', w: 3, make() {
+    const ds = pick([[1, 2, 3], [0, 1, 2], [0, 1, 2, 3], [1, 2, 3, 4], [0, 1, 2]]); const z = ds.includes(0); const n = ds.length;
+    return { sp: mkSpec(['十の位', '一の位'], digits(ds), { distinct: true, noLead0: z }),
+      text: `${card(ds)} のカードが1まいずつあります。2まいならべて<b>2けたの数</b>をつくります。できる数を ぜんぶ見つけよう。`,
+      after: z ? `十の位に0はおけないから、十の位は${n - 1}通り。一の位は0もつかえて${n - 1}通り。${n - 1}×${n - 1}＝${(n - 1) ** 2} 通り。`
+               : `十の位は${n}通り、一の位はのこりの${n - 1}通り。${n}×${n - 1}＝${n * (n - 1)} 通り。` };
+  } },
+  { key: 'card3', w: 2, make() {
+    const ds = pick([[1, 2, 3], [0, 1, 2]]); const z = ds.includes(0);
+    return { sp: mkSpec(['百の位', '十の位', '一の位'], digits(ds), { distinct: true, noLead0: z }),
+      text: `${card(ds)} のカードを3まいぜんぶならべて<b>3けたの数</b>をつくります。できる数を ぜんぶ見つけよう。`,
+      after: z ? '百の位に0はおけないから、百の位は2通り。2×2×1＝4 通り。' : '3×2×1＝6 通り。' };
+  } },
+  { key: 'cap', w: 2, make() {
+    const P = people(4);
+    return { sp: mkSpec(['キャプテン', '副キャプテン'], P, { distinct: true }),
+      text: `${nameList(P)}の4人から、<b>キャプテン</b>と<b>副キャプテン</b>を1人ずつえらびます。えらび方を ぜんぶ見つけよう。`,
+      after: 'キャプテンは4人、副キャプテンはのこりの3人。4×3＝12 通り。' };
+  } },
+  { key: 'wear', w: 1, make() {
+    const sh = colors(shuffle(['赤', '青', '白', '黄']).slice(0, 3), 's'), ht = colors(shuffle(['黒', '白', '緑']).slice(0, 2), 'h');
+    return { sp: mkSpec(['シャツ', 'ぼうし'], null, { perSlot: [sh, ht], join: '・' }),
+      text: `シャツが ${sh.map(o => o.label).join('・')} の3まい、ぼうしが ${ht.map(o => o.label).join('・')} の2こあります。<b>1つずつ</b>えらぶ組み合わせを ぜんぶ見つけよう。`,
+      after: 'シャツ3通りのどれにも、ぼうしが2通りずつ。3×2＝6 通り。' };
+  } },
+];
+
+/* ---------- ステージ2：かけ算でかぞえよう ---------- */
+const S2 = [
+  { key: 'br-perm4', w: 3, make() {
+    const P = people(4);
+    return { kind: 'branch', sp: mkSpec(['1番目', '2番目', '3番目', '4番目'], P, { distinct: true }), pre: 0,
+      text: `${nameList(P)}の4人が1列にならびます。ならび方は何通り？ <b>「${P[0].label}」が1番目の木</b>だけかいたよ。`,
+      firstQ: '1番目になれるのは何人？', firstUnit: '人', firstHint: '4人のだれでも1番目になれるよ。',
+      after: '6×4＝24 通り。4×3×2×1＝24 でも同じだね。' };
+  } },
+  { key: 'br-card04', w: 3, make() {
+    return { kind: 'branch', sp: mkSpec(['十の位', '一の位'], digits([0, 1, 2, 3, 4]), { distinct: true, noLead0: true }), pre: 1,
+      text: `${card([0, 1, 2, 3, 4])} のカードから2まいならべて<b>2けたの数</b>をつくります。何通り？ <b>十の位が「1」の木</b>だけかいたよ。`,
+      firstQ: '十の位になれる数字は何こ？', firstUnit: 'こ', firstHint: '0は十の位になれないよ！',
+      after: '十の位は1・2・3・4の4通り。一の位は0もつかえて4通り。4×4＝16 通り。' };
+  } },
+  { key: 'br-card1234', w: 2, make() {
+    return { kind: 'branch', sp: mkSpec(['百の位', '十の位', '一の位'], digits([1, 2, 3, 4]), { distinct: true }), pre: 0,
+      text: `${card([1, 2, 3, 4])} のカードから3まいならべて<b>3けたの数</b>をつくります。何通り？ <b>百の位が「1」の木</b>だけかいたよ。`,
+      firstQ: '百の位になれる数字は何こ？', firstUnit: 'こ', firstHint: '1・2・3・4のどれでもいいよ。',
+      after: '6×4＝24 通り。4×3×2＝24 でも同じ。' };
+  } },
+  { key: 'br-cap5', w: 2, make() {
+    const P = people(5);
+    return { kind: 'branch', sp: mkSpec(['キャプテン', '副キャプテン'], P, { distinct: true }), pre: 0,
+      text: `${nameList(P)}の5人から、キャプテンと副キャプテンを1人ずつえらびます。何通り？ <b>キャプテンが「${P[0].label}」の木</b>だけかいたよ。`,
+      firstQ: 'キャプテンになれるのは何人？', firstUnit: '人', firstHint: '5人のだれでもキャプテンになれるよ。',
+      after: '4×5＝20 通り。' };
+  } },
+  { key: 'br-coin3', w: 1, make() {
+    return { kind: 'branch', sp: mkSpec(['10円玉', '50円玉', '100円玉'], COIN, { join: '・' }), pre: 0,
+      text: '10円玉・50円玉・100円玉を1まいずつ投げます。表とうらの出かたは何通り？ <b>10円玉が「表」の木</b>だけかいたよ。',
+      firstQ: '10円玉の出かたは何通り？', firstUnit: '通り', firstHint: '表とうらの2つだね。',
+      after: '4×2＝8 通り。2×2×2＝8 でも同じ。' };
+  } },
+  { key: 'sl-perm5', w: 3, make() {
+    const P = people(5);
+    return { kind: 'slots', text: `${nameList(P)}の<b>5人</b>が1列にならびます。ならび方は何通り？`,
+      boxes: [5, 4, 3, 2, 1].map((a, i) => ({ name: `${i + 1}番目`, ans: a, hint: i === 0 ? '5人のだれでもいいよ。' : `前に${i}人ならんだから、のこりは何人？` })),
+      after: '5×4×3×2×1＝120 通り。1人ずつ へっていくのがポイント！' };
+  } },
+  { key: 'sl-top3', w: 2, make() {
+    return { kind: 'slots', text: '6人で走るレースで、<b>1位・2位・3位</b>の決まり方は何通り？（同着はなし）',
+      boxes: [6, 5, 4].map((a, i) => ({ name: `${i + 1}位`, ans: a, hint: i === 0 ? '6人のだれでも1位になれるよ。' : `上の順位に${i}人決まったから、のこりは？` })),
+      after: '6×5×4＝120 通り。' };
+  } },
+  { key: 'sl-card05', w: 3, make() {
+    return { kind: 'slots', text: `${card([0, 1, 2, 3, 4, 5])} のカードから2まいならべて<b>2けたの数</b>をつくります。何通り？`,
+      boxes: [{ name: '十の位', ans: 5, hint: '0は十の位になれないよ！' }, { name: '一の位', ans: 5, hint: '十の位でつかったカードはつかえない。でも0はつかえるよ。' }],
+      after: '十の位は0以外の5通り、一の位は0をふくむのこりの5通り。5×5＝25 通り。' };
+  } },
+  { key: 'sl-card15', w: 2, make() {
+    return { kind: 'slots', text: `${card([1, 2, 3, 4, 5])} のカードから3まいならべて<b>3けたの数</b>をつくります。何通り？`,
+      boxes: [5, 4, 3].map((a, i) => ({ name: ['百の位', '十の位', '一の位'][i], ans: a, hint: i === 0 ? '5まいのどれでもいいよ。' : 'つかったカードは、もうつかえないよ。' })),
+      after: '5×4×3＝60 通り。' };
+  } },
+  { key: 'sl-wear', w: 2, make() {
+    const a = pick([3, 4]), b = pick([2, 3]), c = 2;
+    return { kind: 'slots', text: `シャツが${a}まい、ズボンが${b}本、くつが${c}足あります。<b>1つずつ</b>えらんで着る組み合わせは何通り？`,
+      boxes: [{ name: 'シャツ', ans: a, hint: `シャツは${a}まいから1つ。` }, { name: 'ズボン', ans: b, hint: `ズボンは${b}本から1つ。` }, { name: 'くつ', ans: c, hint: `くつは${c}足から1つ。` }],
+      after: `${a}×${b}×${c}＝${a * b * c} 通り。` };
+  } },
+  { key: 'sl-road', w: 2, make() {
+    const a = pick([2, 3, 4]), b = pick([2, 3]), c = pick([2, 3, 4]);
+    return { kind: 'slots', text: `家から駅まで道が${a}本、駅から公園まで${b}本、公園からテニスコートまで${c}本あります。家からコートまで、駅と公園を通って行く行き方は何通り？`,
+      boxes: [{ name: '家→駅', ans: a, hint: `道は${a}本。` }, { name: '駅→公園', ans: b, hint: `道は${b}本。` }, { name: '公園→コート', ans: c, hint: `道は${c}本。` }],
+      after: `${a}×${b}×${c}＝${a * b * c} 通り。` };
+  } },
+];
+
+/* ---------- ステージ3：たす？かける？ ---------- */
+const OPS = [
+  { op: '×', t: (a, b) => `Tシャツが${a}まい、ズボンが${b}本あります。Tシャツとズボンを1つずつえらんで着ます。組み合わせは何通り？`, why: '「1つずつえらんで組み合わせる」から <b>かけ算</b>。どのTシャツにも、ズボンがぜんぶ組み合わさるよ。' },
+  { op: '×', t: (a, b) => `家から駅までの道が${a}本、駅からテニスコートまでの道が${b}本あります。家から駅を通ってコートまで行く行き方は何通り？`, why: '「家→駅」のどの道のあとにも「駅→コート」の道がつづくから <b>かけ算</b>。' },
+  { op: '×', t: (a, b) => `ラケットが${a}種類、ガットの色が${b}色あります。ラケット1本にガット1色をはって組み合わせると何通り？`, why: 'ラケットとガットを「りょうほう」えらぶから <b>かけ算</b>。' },
+  { op: '×', t: (a, b) => `お昼に、おにぎりを${a}種類から1つ、飲み物を${b}種類から1つえらびます。えらび方は何通り？`, why: 'おにぎりと飲み物を「りょうほう」えらぶから <b>かけ算</b>。' },
+  { op: '×', t: (a, b) => `アイスが${a}種類、ジュースが${b}種類あります。アイスとジュースを1つずつ買います。えらび方は何通り？`, why: '「1つずつ」りょうほう買うから <b>かけ算</b>。' },
+  { op: '+', t: (a, b) => `アイスが${a}種類、ジュースが${b}種類あります。どれか1つだけ買います。えらび方は何通り？`, why: '「どれか1つだけ」だから <b>たし算</b>。アイスかジュースの、どちらか一方だけだよ。' },
+  { op: '+', t: (a, b) => `テニス教室は、土曜日に${a}コマ、日曜日に${b}コマあります。どれか1コマだけ出るとき、えらび方は何通り？`, why: '土曜「か」日曜の1コマだけだから <b>たし算</b>。' },
+  { op: '+', t: (a, b) => `駅まで行くのに、バスの行き方が${a}通り、自転車の行き方が${b}通りあります。どれか1つで行くとき、行き方は何通り？`, why: 'バス「か」自転車のどちらか1つだから <b>たし算</b>。' },
+  { op: '+', t: (a, b) => `赤い本が${a}さつ、青い本が${b}さつあります（ぜんぶちがう本）。1さつだけかります。えらび方は何通り？`, why: '「1さつだけ」だから <b>たし算</b>。' },
+  { op: '+', t: (a, b) => `Tシャツが${a}まい、パーカーが${b}まいあります。上に着るものを1まいだけえらびます。えらび方は何通り？`, why: 'Tシャツ「か」パーカーの1まいだけだから <b>たし算</b>。' },
+];
+
+/* ---------- 記録 ---------- */
+const LS = 'sansu-rally/jukeizu/v1';
+let DB = { games: [] };
+try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && Array.isArray(s.games)) DB = s; } catch (e) {}
+const saveDB = () => { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) {} };
+const STAGE_NAME = { 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' };
+
+/* ---------- ゲーム進行 ---------- */
+let G = null;
+function weighted(list, avoid) {
+  const pool = list.filter(x => !avoid.includes(x.key));
+  const src = pool.length ? pool : list;
+  const tot = src.reduce((s, x) => s + x.w, 0); let r = Math.random() * tot;
+  for (const x of src) { if ((r -= x.w) < 0) return x; }
+  return src[0];
+}
+function startGame(mode) {
+  G = { active: true, mode, me: 0, op: 0, n: 0, items: [], opp: pick(OPPS), recent: [], t0: Date.now() };
+  $('sOpName').textContent = G.opp; $('callNow').textContent = 'ラブオール';
+  updScore(); show('play'); nextProblem();
+}
+function gameOver() { return ((G.me >= 4 || G.op >= 4) && Math.abs(G.me - G.op) >= 2) || G.n >= 12; }
+function call() {
+  const W = ['ラブ', '15', '30', '40'], a = G.me, b = G.op;
+  if (gameOver()) return a > b ? 'ゲーム！' : `ゲーム ${G.opp}`;
+  if (a >= 3 && b >= 3) return a === b ? 'デュース' : (a > b ? 'アドバンテージ あなた' : `アドバンテージ ${G.opp}`);
+  if (a === b) return `${W[a]}オール`;
+  return `${W[a]} − ${W[b]}`;
+}
+function updScore() { $('sMe').textContent = G.me; $('sOp').textContent = G.op; }
+function flash(text, opp) {
+  const c = $('call'); c.textContent = text; c.classList.toggle('opp', !!opp); c.classList.add('show');
+  clearTimeout(flash.t); flash.t = setTimeout(() => c.classList.remove('show'), 1100);
+}
+function nextProblem() {
+  if (gameOver()) return finish();
+  G.n++;
+  const st = G.mode === 'mix' ? pick([1, 1, 2, 2, 3]) : +G.mode;
+  let P;
+  if (st === 1) { const b = weighted(S1, G.recent); G.recent = [b.key, ...G.recent].slice(0, 3); P = Object.assign({ kind: 'build' }, b.make(), { key: b.key }); }
+  else if (st === 2) { const b = weighted(S2, G.recent); G.recent = [b.key, ...G.recent].slice(0, 3); P = Object.assign(b.make(), { key: b.key }); }
+  else {
+    let t; do { t = rnd(OPS.length); } while (G.recent.includes('op' + t) && OPS.length > 3);
+    G.recent = ['op' + t, ...G.recent].slice(0, 4);
+    const a = pick([2, 3, 4, 5, 6]); let b; do { b = pick([2, 3, 4, 5]); } while (b === a);
+    P = { kind: 'op', key: 'op' + t, op: OPS[t].op, text: OPS[t].t(a, b), why: OPS[t].why, a, b, ans: OPS[t].op === '+' ? a + b : a * b };
+  }
+  P.stage = st;
+  ({ build: renderBuild, branch: renderBranch, slots: renderSlots, op: renderOp })[P.kind](P);
+}
+function header(P) { return `<span class="stg">${P.stage}. ${STAGE_NAME[P.stage]}</span><div class="qtext">${P.text}</div>`; }
+function setMsg(el, cls, html, shake) {
+  el.className = 'msg ' + cls; el.innerHTML = html; el.hidden = false;
+  if (shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+}
+function done(P, won, detail, afterHtml) {
+  if (won) G.me++; else G.op++;
+  updScore();
+  G.items.push({ s: P.stage, k: P.key, q: P.text.replace(/<[^>]+>/g, '').slice(0, 70), ok: won, d: detail || '' });
+  const c = call(); $('callNow').textContent = c;
+  flash(won ? (G.me - G.op >= 0 ? 'ナイスショット！' : 'ナイス！') : `${G.opp}のポイント`, !won);
+  const fb = document.createElement('div');
+  fb.className = 'fb ' + (won ? 'win' : 'lose');
+  fb.innerHTML = `<h3>${won ? 'あなたのポイント！' : G.opp + 'のポイント'}</h3><p>${afterHtml}</p><button class="go" id="next">${gameOver() ? 'けっかを見る' : 'つぎの問題 ▶'}</button>`;
+  $('qcard').appendChild(fb);
+  $('qcard').querySelectorAll('.opts button,.tools button,.kpg button,.opbtn').forEach(b => b.disabled = true);
+  $('next').onclick = nextProblem;
+  setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+}
+
+/* ---------- 数字キーパッド ---------- */
+function keypad(host, prompt, unit, ans, hint, reveal, cb) {
+  let v = '', tries = 0, inputs = [];
+  host.innerHTML = `<div class="kp"><div class="kpq">${prompt}</div><div class="kpd"><span class="kpv"></span><small>${unit}</small></div>
+    <div class="kpg">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="c" class="kc">けす</button><button data-k="0">0</button><button data-k="ok" class="kok">OK</button></div></div>
+    <div class="msg" hidden></div>`;
+  const disp = host.querySelector('.kpv'), msg = host.querySelector('.msg');
+  host.querySelectorAll('.kpg button').forEach(b => b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === 'c') v = v.slice(0, -1);
+    else if (k === 'ok') {
+      if (!v) return;
+      inputs.push(v);
+      if (+v === ans) { host.querySelectorAll('.kpg button').forEach(x => x.disabled = true); setMsg(msg, 'ok', 'せいかい！'); cb(tries === 0 ? 1 : 2, inputs); return; }
+      tries++;
+      if (tries === 1) { setMsg(msg, 'hint', 'おしい！ヒント：' + hint, true); v = ''; }
+      else { host.querySelectorAll('.kpg button').forEach(x => x.disabled = true); setMsg(msg, 'ng', `こたえは <b>${ans}${unit}</b>。${reveal || ''}`, true); cb(0, inputs); return; }
+    } else if (v.length < 4) v = (v === '0' ? '' : v) + k;
+    disp.textContent = v;
+  });
+}
+
+/* ---------- じゅ形図SVG ---------- */
+function nodeSVG(x, y, op, hl, ghost) {
+  const fill = ghost ? 'var(--ghost)' : op.color;
+  return `<g class="nd${hl ? ' hl' : ''}"><circle cx="${x}" cy="${y}" r="15" fill="${fill}"${op.stroke && !ghost ? ' stroke="#9AA3AD" stroke-width="1.5"' : ''}/><text x="${x}" y="${y + 5}" fill="${ghost ? 'var(--ink)' : (op.tc || '#fff')}" font-size="${op.label.length > 1 ? 11 : 15}">${op.label}</text></g>`;
+}
+function treeSVG(sp, paths, o = {}) {
+  const L = sp.slots.length;
+  const P = paths.slice().sort((a, b) => { for (let i = 0; i < L; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; });
+  const ghosts = o.ghosts || [];
+  const rowH = 38, colW = L >= 4 ? 62 : 78, top = 30, left = 26;
+  const rows = P.length + ghosts.length;
+  const leafX = left + (L - 1) * colW;
+  const maxLen = Math.max(4, ...P.map(p => leafText(sp, p).length));
+  const W = Math.max(leafX + 34 + maxLen * 15, ghosts.length ? left + colW + 230 : 0, 300);
+  const H = top + Math.max(rows, 1) * rowH + 6;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="${Math.round(W * 1.3)}" class="tree" role="img" aria-label="じゅ形図">`;
+  sp.slots.forEach((sl, i) => s += `<text x="${left + i * colW}" y="16" class="th">${sl.name}</text>`);
+  if (!rows) s += `<text x="${left - 10}" y="${top + 24}" class="empty">ここに木がそだつよ</text>`;
+  const nodes = new Map();
+  P.forEach((p, r) => {
+    const y = top + r * rowH + rowH / 2;
+    for (let lv = 0; lv < L; lv++) {
+      const k = p.slice(0, lv + 1).join(',');
+      if (!nodes.has(k)) nodes.set(k, { lv, pi: p[lv], ys: [], k });
+      nodes.get(k).ys.push(y);
+    }
+  });
+  nodes.forEach(n => { n.y = (Math.min(...n.ys) + Math.max(...n.ys)) / 2; n.x = left + n.lv * colW; });
+  nodes.forEach(n => {
+    if (!n.lv) return;
+    const pn = nodes.get(n.k.split(',').slice(0, -1).join(','));
+    s += `<line x1="${pn.x + 15}" y1="${pn.y}" x2="${n.x - 15}" y2="${n.y}" class="ed"/>`;
+  });
+  nodes.forEach(n => { s += nodeSVG(n.x, n.y, sp.slots[n.lv].opts[n.pi], o.hl && n.lv === 0 && o.hl.includes(n.pi)); });
+  P.forEach((p, r) => {
+    const y = top + r * rowH + rowH / 2;
+    s += `<text x="${leafX + 26}" y="${y + 6}" class="lf${o.newKey === p.join(',') ? ' nw' : ''}">${leafText(sp, p)}</text>`;
+  });
+  ghosts.forEach((g, i) => {
+    const y = top + (P.length + i) * rowH + rowH / 2;
+    s += nodeSVG(left, y, g, false, true) + `<line x1="${left + 15}" y1="${y}" x2="${left + colW - 8}" y2="${y}" class="ed gh"/><text x="${left + colW}" y="${y + 5}" class="ghtx">← この木も同じ形</text>`;
+  });
+  return s + '</svg>';
+}
+
+/* ---------- ステージ1 画面 ---------- */
+function renderBuild(P) {
+  const sp = P.sp, L = sp.slots.length, all = enumerate(sp), total = all.length;
+  const found = new Map(); let cur = [], claims = 0, hints = 0, newKey = null, dupes = 0, zeros = 0;
+  const q = $('qcard');
+  q.innerHTML = header(P) + `<div class="pathbar" id="pb"></div><div class="opts" id="ops"></div>
+    <div class="tools"><button class="tool" id="undo">1つもどす</button><button class="tool" id="hintB">ヒント</button><button class="tool main" id="claim" disabled>ぜんぶ見つけた！</button></div>
+    <div class="msg" id="m" hidden></div>
+    <div class="found">見つけた数：<b id="fc">0</b></div>
+    <div class="treewrap" id="tw"></div><div id="kpHost"></div>`;
+  const m = $('m');
+  const perFirst = () => { const need = {}, have = {}; all.forEach(p => need[p[0]] = (need[p[0]] || 0) + 1); found.forEach(p => have[p[0]] = (have[p[0]] || 0) + 1); return { need, have }; };
+  function draw(hl) {
+    $('pb').innerHTML = sp.slots.map((sl, i) => {
+      const op = cur[i] != null ? sl.opts[cur[i]] : null;
+      return (i ? '<span class="arrow">→</span>' : '') + `<div class="slot${i === cur.length ? ' cur' : ''}"><small>${sl.name}</small><div class="bx" style="${op ? `background:${op.color};border:none;color:${op.tc || '#fff'}` : ''}">${op ? op.label : '？'}</div></div>`;
+    }).join('');
+    const k = cur.length, sl = sp.slots[Math.min(k, L - 1)];
+    $('ops').innerHTML = k < L ? sl.opts.map((op, i) => {
+      const used = sp.distinct && cur.some((pi, lv) => sp.slots[lv].opts[pi].id === op.id);
+      return `<button class="opt" data-i="${i}"${used ? ' disabled' : ''}><span class="dot" style="background:${op.color};color:${op.tc || '#fff'}${op.stroke ? ';box-shadow:inset 0 0 0 1.5px #9AA3AD' : ''}">${op.label}</span>${op.name !== op.label ? op.name : ''}</button>`;
+    }).join('') : '';
+    $('ops').querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
+    $('fc').textContent = found.size;
+    $('tw').innerHTML = treeSVG(sp, [...found.values()], { newKey, hl });
+    $('claim').disabled = !found.size;
+    $('undo').disabled = !cur.length;
+  }
+  function choose(i) {
+    const k = cur.length, op = sp.slots[k].opts[i];
+    if (sp.noLead0 && k === 0 && op.zero) { zeros++; setMsg(m, 'ng', '0を一番左におくと、その数のけたが1つへってしまうよ！0は一番左にはおけない。', true); return; }
+    cur.push(i);
+    if (cur.length === L) {
+      const key = cur.join(',');
+      if (found.has(key)) { dupes++; setMsg(m, 'hint', `「${leafText(sp, cur)}」は、もう見つけているよ。木を見て、まだないものをさがそう。`, true); newKey = null; }
+      else { found.set(key, cur.slice()); newKey = key; setMsg(m, 'ok', `「${leafText(sp, cur)}」見つけた！`); }
+      cur = [];
+    }
+    draw();
+  }
+  $('undo').onclick = () => { cur.pop(); draw(); };
+  function missingInfo() {
+    const { need, have } = perFirst(); const firstOpts = sp.slots[0].opts;
+    const lacking = Object.keys(need).map(Number).filter(i => (have[i] || 0) < need[i]);
+    const absent = lacking.filter(i => !have[i]), partial = lacking.filter(i => have[i]);
+    return { absent, partial, firstOpts, need };
+  }
+  $('hintB').onclick = () => {
+    hints++;
+    if (found.size === total) { setMsg(m, 'hint', 'ぜんぶそろっているみたい！「ぜんぶ見つけた！」をおそう。'); return; }
+    const { absent, partial, firstOpts } = missingInfo();
+    if (partial.length) { setMsg(m, 'hint', `黄色の丸の木は、えだがまだ足りないよ。${sp.slots[0].name}を「${firstOpts[partial[0]].label}」にして、もう一度さがしてみよう。`); draw(partial); }
+    else if (absent.length) { setMsg(m, 'hint', `${sp.slots[0].name}が「${firstOpts[absent[0]].label}」の木が、まだないよ。`); draw(); }
+  };
+  $('claim').onclick = () => {
+    if (found.size < total) {
+      claims++;
+      if (claims === 1) setMsg(m, 'ng', 'まだあるよ！木を上から見て、えだが少ないところをさがそう。', true);
+      else { const { absent, partial, firstOpts } = missingInfo(); const t = partial.length ? partial : absent;
+        setMsg(m, 'ng', `まだあるよ。${sp.slots[0].name}が「${firstOpts[t[0]].label}」の木を見てみよう。`, true); draw(partial); }
+      return;
+    }
+    $('ops').innerHTML = ''; $('claim').disabled = true; $('undo').disabled = true; $('hintB').disabled = true;
+    setMsg(m, 'ok', 'ぜんぶそろった！木の右はしを数えよう。');
+    keypad($('kpHost'), 'ぜんぶで何通り？', '通り', total, '木の右はしの数を、上から1つずつ数えてみよう。', '', (r, inputs) => {
+      const won = claims <= 1 && r > 0;
+      const d = [claims ? `「ぜんぶ見つけた」${claims}回早押し` : '', hints ? `ヒント${hints}回` : '', dupes ? `同じものを${dupes}回` : '', zeros ? `0を先頭に${zeros}回` : '', r === 0 ? `数の答え ${inputs.join('→')}` : ''].filter(Boolean).join('・');
+      done(P, won, d, `ぜんぶで <b>${total}通り</b>。${P.after}`);
+    });
+  };
+  draw();
+}
+
+/* ---------- ステージ2 画面（木を1本） ---------- */
+function renderBranch(P) {
+  const sp = P.sp, all = enumerate(sp);
+  const sub = all.filter(p => p[0] === P.pre);
+  const firsts = [...new Set(all.map(p => p[0]))];
+  const ghosts = firsts.filter(i => i !== P.pre).map(i => sp.slots[0].opts[i]);
+  const total = all.length, lab = sp.slots[0].opts[P.pre].label;
+  const q = $('qcard');
+  q.innerHTML = header(P) + `<div class="treewrap">${treeSVG(sp, sub, { ghosts })}</div><div class="boxes" id="bx"></div><div id="kpHost"></div>`;
+  const vals = [null, null, null];
+  const names = [`「${lab}」の木`, '木の本数', 'ぜんぶ'];
+  const drawB = cur => { $('bx').innerHTML = names.map((n, i) => (i === 1 ? '<span class="times">×</span>' : i === 2 ? '<span class="times">＝</span>' : '') + `<div class="box${i === cur ? ' cur' : ''}${vals[i] != null ? ' done' : ''}"><small>${n}</small><div class="v">${vals[i] ?? '？'}</div></div>`).join(''); };
+  let miss = 0; const log = [];
+  const steps = [
+    { p: `${sp.slots[0].name}が「${lab}」の木では、何通り？（右はしを数えよう）`, u: '通り', a: sub.length, h: '木の右はしの数を、上から1つずつ数えよう。' },
+    { p: P.firstQ, u: P.firstUnit, a: firsts.length, h: P.firstHint },
+    { p: 'ぜんぶで何通り？', u: '通り', a: total, h: `「1本の木の数」×「木の本数」だよ。` },
+  ];
+  (function step(i) {
+    drawB(i);
+    if (i === steps.length) { return done(P, miss === 0, log.join('・'), `${P.after}`); }
+    const s = steps[i];
+    keypad($('kpHost'), s.p, s.u, s.a, s.h, '', (r, inputs) => {
+      if (r === 0) miss++;
+      if (r !== 1) log.push(`${names[i]}：${inputs.join('→')}（正${s.a}）`);
+      vals[i] = s.a; setTimeout(() => step(i + 1), r === 0 ? 2600 : 600);
+    });
+  })(0);
+}
+
+/* ---------- ステージ2 画面（わくで考える） ---------- */
+function renderSlots(P) {
+  const q = $('qcard');
+  q.innerHTML = header(P) + `<div class="boxes" id="bx"></div><div id="kpHost"></div>`;
+  const B = P.boxes, vals = B.map(() => null); let totalV = null;
+  const total = B.reduce((s, b) => s * b.ans, 1);
+  const drawB = cur => {
+    $('bx').innerHTML = B.map((b, i) => (i ? '<span class="times">×</span>' : '') + `<div class="box${i === cur ? ' cur' : ''}${vals[i] != null ? ' done' : ''}"><small>${b.name}</small><div class="v">${vals[i] ?? '？'}</div></div>`).join('')
+      + `<span class="times">＝</span><div class="box${cur === B.length ? ' cur' : ''}${totalV != null ? ' done' : ''}"><small>ぜんぶ</small><div class="v">${totalV ?? '？'}</div></div>`;
+  };
+  let miss = 0; const log = [];
+  (function step(i) {
+    drawB(i);
+    if (i > B.length) return done(P, miss === 0, log.join('・'), P.after);
+    const last = i === B.length, b = B[i];
+    keypad($('kpHost'), last ? `ぜんぶで何通り？（${B.map(x => x.ans).join(' × ')}）` : `${b.name}は 何通り？`, '通り',
+      last ? total : b.ans, last ? '左から順番にかけ算しよう。' : b.hint, '', (r, inputs) => {
+        if (r === 0) miss++;
+        if (r !== 1) log.push(`${last ? 'ぜんぶ' : b.name}：${inputs.join('→')}（正${last ? total : b.ans}）`);
+        if (last) totalV = total; else vals[i] = b.ans;
+        setTimeout(() => step(i + 1), r === 0 ? 2600 : 500);
+      });
+  })(0);
+}
+
+/* ---------- ステージ3 画面 ---------- */
+function renderOp(P) {
+  const q = $('qcard');
+  q.innerHTML = header(P) + `<div class="opbtns"><button class="opbtn" data-op="+"><em>＋</em>たす</button><button class="opbtn" data-op="×"><em>×</em>かける</button></div>
+    <div class="msg" id="m" hidden></div><div id="kpHost"></div>`;
+  let wrongOp = false;
+  q.querySelectorAll('.opbtn').forEach(b => b.onclick = () => {
+    if (b.dataset.op !== P.op) {
+      wrongOp = true;
+      setMsg($('m'), 'ng', `ざんねん。${P.why}<div class="tip">「どれか1つだけ」→ たす　／　「1つずつ（りょうほう）」→ かける</div>`, true);
+      b.disabled = true; return;
+    }
+    q.querySelectorAll('.opbtn').forEach(x => x.disabled = true);
+    if (!wrongOp) setMsg($('m'), 'ok', `そのとおり！ ${P.why}`);
+    keypad($('kpHost'), `しき：${P.a} ${P.op === '+' ? '＋' : '×'} ${P.b} ＝ ？`, '通り', P.ans, P.op === '+' ? 'たし算だよ。' : 'かけ算だよ。', '', (r, inputs) => {
+      const d = [wrongOp ? `${P.op === '+' ? 'かける' : 'たす'}をえらんだ` : '', r !== 1 ? `計算 ${inputs.join('→')}` : ''].filter(Boolean).join('・');
+      done(P, !wrongOp && r > 0, d, `${P.a} ${P.op === '+' ? '＋' : '×'} ${P.b} ＝ <b>${P.ans}通り</b>。`);
+    });
+  });
+}
+
+/* ---------- けっか ---------- */
+function finish() {
+  G.active = false;
+  const g = { t: Date.now(), mode: G.mode, me: G.me, op: G.op, opp: G.opp, sec: Math.round((Date.now() - G.t0) / 1000), items: G.items };
+  DB.games.unshift(g); DB.games = DB.games.slice(0, 300); saveDB();
+  $('rScore').innerHTML = `${G.me} <small style="font-size:26px;color:var(--sub)">−</small> ${G.op}`;
+  $('rVerdict').textContent = G.me > G.op ? `${G.opp}に勝った！ゲーム獲得！` : `${G.opp}にゲームをとられた…もう1ゲームいこう！`;
+  const miss = G.items.filter(x => !x.ok);
+  $('rMissBox').hidden = !miss.length;
+  $('rMiss').innerHTML = miss.map(x => `<li>${x.q}…</li>`).join('');
+  show('result'); refreshHome();
+}
+
+/* ---------- 画面切替 ---------- */
+function show(id) {
+  ['home', 'play', 'result', 'parent'].forEach(s => $(s).hidden = s !== id);
+  $('tabKid').setAttribute('aria-selected', id !== 'parent'); $('tabParent').setAttribute('aria-selected', id === 'parent');
+  window.scrollTo(0, 0);
+}
+const fmt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+function refreshHome() {
+  ['1', '2', '3', 'mix'].forEach(m => { const g = DB.games.find(x => String(x.mode) === m); $('last' + m).textContent = g ? `前回 ${g.me}−${g.op}（${fmt(g.t)}）` : ''; });
+}
+function renderParent() {
+  const st = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
+  DB.games.forEach(g => g.items.forEach(x => { st[x.s][0]++; if (x.ok) st[x.s][1]++; }));
+  $('pStage').innerHTML = '<tr><th>ステージ</th><th class="n">問題</th><th class="n">とったポイント</th></tr>' +
+    [1, 2, 3].map(s => `<tr><td>${s}. ${STAGE_NAME[s]}</td><td class="n">${st[s][0]}</td><td class="n">${st[s][0] ? `${st[s][1]}（${Math.round(st[s][1] / st[s][0] * 100)}%）` : '—'}</td></tr>`).join('');
+  const ms = []; DB.games.forEach(g => g.items.forEach(x => { if (x.d) ms.push({ t: g.t, ...x }); }));
+  $('pMiss').innerHTML = ms.length ? '<tr><th>日時</th><th>問題</th><th>つまずき</th></tr>' + ms.slice(0, 40).map(x => `<tr><td class="n">${fmt(x.t)}</td><td>${x.q}…</td><td>${x.ok ? '' : '✕ '}${x.d}</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
+  $('pGames').innerHTML = DB.games.length ? '<tr><th>日時</th><th>モード</th><th class="n">スコア</th><th class="n">時間</th></tr>' + DB.games.slice(0, 40).map(g => `<tr><td class="n">${fmt(g.t)}</td><td>${STAGE_NAME[g.mode]}</td><td class="n">${g.me}−${g.op}</td><td class="n">${Math.floor(g.sec / 60)}分${g.sec % 60}秒</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => startGame(b.dataset.mode));
+$('quit').onclick = () => { if (confirm('このゲームをやめる？')) { G = null; show('home'); } };
+$('again').onclick = () => startGame(G.mode);
+$('toHome').onclick = () => show('home');
+$('tabKid').onclick = () => show(G && G.active ? 'play' : 'home');
+$('tabParent').onclick = () => { renderParent(); show('parent'); };
+$('clearAll').onclick = () => { if (confirm('記録をぜんぶけします。よろしいですか？')) { DB = { games: [] }; saveDB(); renderParent(); refreshHome(); } };
+refreshHome();
+</script>
+</body>
+</html>
