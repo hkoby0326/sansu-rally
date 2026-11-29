@@ -168,7 +168,7 @@ table.st td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 
 <header class="court"><div class="court-in">
   <div class="ballicon" aria-hidden="true"></div>
-  <div><h1>じゅけいずラリー</h1><div class="tag">場合の数 ・ じゅ形図とせきのほうそく ・ <a href="../">さんすうラリー</a></div></div>
+  <div><h1>じゅけいずラリー</h1><div class="tag">場合の数 ・ じゅ形図とせきのほうそく ・ <a href="../">← トップへ</a></div></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tabKid" aria-selected="true">れんしゅう</button>
     <button class="tab" role="tab" id="tabParent" aria-selected="false">おうちの人</button>
@@ -735,6 +735,8 @@ $('tabKid').onclick = () => show(G && G.active ? 'play' : 'home');
 $('tabParent').onclick = () => { renderParent(); show('parent'); };
 $('clearAll').onclick = () => { if (confirm('記録をぜんぶけします。よろしいですか？')) { DB = { games: [] }; saveDB(); renderParent(); refreshHome(); } };
 refreshHome();
+{ const m = (location.hash.match(/^#(1|2|3|mix)$/) || [])[1]; if (m) startGame(m); }
+window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(1|2|3|mix)$/) || [])[1]; if (m) startGame(m); });
 </script>
 </body>
 </html>

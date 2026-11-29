@@ -5,27 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>さんすうラリー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
-:root{--court:#B4532A;--ball:#D7E94B;--paper:#F6F4EF;--card:#FFFFFF;--ink:#1B2430;--sub:#5A6675;--rule:#DED9D2}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--court:#D9784C;--paper:#14120F;--card:#1F1B17;--ink:#EEE9E3;--sub:#ABA196;--rule:#3A332C}}
-:root[data-theme="dark"]{color-scheme:dark;--court:#D9784C;--paper:#14120F;--card:#1F1B17;--ink:#EEE9E3;--sub:#ABA196;--rule:#3A332C}
+:root{--court:#B4532A;--court-4:#FBEDE4;--ball:#D7E94B;--ball-ink:#3B4410;--paper:#F6F4EF;--card:#FFFFFF;--ink:#1B2430;--sub:#5A6675;--rule:#DED9D2;--blue:#2B5C8A;--blue-4:#E6EEF6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){color-scheme:dark;--court:#D9784C;--court-4:#2C1E17;--paper:#14120F;--card:#1F1B17;--ink:#EEE9E3;--sub:#ABA196;--rule:#3A332C;--blue:#6FA3D6;--blue-4:#17222D}}
+:root[data-theme="dark"]{color-scheme:dark;--court:#D9784C;--court-4:#2C1E17;--paper:#14120F;--card:#1F1B17;--ink:#EEE9E3;--sub:#ABA196;--rule:#3A332C;--blue:#6FA3D6;--blue-4:#17222D}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN",sans-serif;padding:0 16px 40px;font-size:18px}
-header{background:var(--court);color:#fff;margin:0 -16px;padding:22px 20px;border-radius:0 0 22px 22px}
-h1{margin:0 auto;max-width:760px;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:28px}
-main{max-width:760px;margin:0 auto}
-a.card{display:block;text-decoration:none;color:inherit;background:var(--card);border:2px solid var(--rule);border-radius:18px;padding:18px;margin-top:16px}
-a.card b{font-family:"Zen Maru Gothic",sans-serif;font-size:22px;color:var(--court)}
-a.card span{display:block;color:var(--sub);font-size:15px;margin-top:4px}
-.soon{color:var(--sub);font-size:14px;margin-top:18px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Kaku Gothic ProN",sans-serif;padding:0 16px 48px;font-size:18px;line-height:1.6}
+header{background:var(--court);color:#fff;margin:0 -16px;padding:20px 20px 18px;border-radius:0 0 22px 22px;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:10px 14px;border:2px solid rgba(255,255,255,.35);border-top:none;border-radius:0 0 12px 12px;pointer-events:none}
+.hin{position:relative;max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.ball{width:32px;height:32px;border-radius:50%;background:var(--ball);position:relative;overflow:hidden;flex:none}
+.ball::before,.ball::after{content:"";position:absolute;width:32px;height:32px;border:2px solid #fff;border-radius:50%;top:0}
+.ball::before{left:-20px}.ball::after{left:20px}
+h1{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:28px}
+header p{margin:0;font-size:14px;opacity:.9}
+main{max-width:820px;margin:0 auto}
+h2{font-family:"Zen Maru Gothic",sans-serif;font-size:21px;margin:26px 0 4px;display:flex;align-items:center;gap:8px}
+h2 .sub{font-size:12px;font-weight:700;color:#fff;background:var(--court);border-radius:999px;padding:2px 10px}
+h2 .sub.kokugo{background:var(--blue)}
+.unit{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-top:12px}
+.unit h3{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:19px}
+.unit .desc{color:var(--sub);font-size:14px;margin-top:2px}
+.themes{display:grid;gap:10px;margin-top:12px}
+@media(min-width:620px){.themes{grid-template-columns:1fr 1fr}}
+a.theme{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit;border:2px solid var(--rule);border-radius:14px;padding:12px 14px;min-height:72px;background:var(--card)}
+a.theme:active{transform:translateY(1px)}
+a.theme .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--court);color:#fff;display:grid;place-items:center;font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px}
+a.theme .n.mix{background:var(--ball);color:var(--ball-ink)}
+a.theme .n.k{background:var(--blue)}
+a.theme b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:18px;line-height:1.35}
+a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
+.more{display:inline-block;margin-top:10px;font-size:14px;color:var(--court);font-weight:700}
+.soon{color:var(--sub);font-size:14px;margin-top:22px}
 </style>
 </head>
 <body>
-<header><h1>さんすうラリー</h1></header>
+<header><div class="hin"><div class="ball" aria-hidden="true"></div><div><h1>さんすうラリー</h1><p>やりたいテーマをえらんでね</p></div></div></header>
 <main>
-  <a class="card" href="jukeizu/"><b>じゅけいずラリー</b><span>場合の数：じゅ形図・せきのほうそく・たす？かける？</span></a>
-  <p class="soon">ほかの単元も、ここにふえていきます。</p>
+
+<h2><span class="sub">算数</span>テーマ</h2>
+<section class="unit">
+  <h3>場合の数</h3>
+  <div class="desc">じゅ形図・せきのほうそく・和のほうそく</div>
+  <div class="themes">
+    <a class="theme" href="jukeizu/#1"><div class="n">1</div><div><b>木をそだてよう</b><span>じゅ形図を自分でかいて、ぜんぶ見つける</span></div></a>
+    <a class="theme" href="jukeizu/#2"><div class="n">2</div><div><b>かけ算でかぞえよう</b><span>木を1本だけ見て、かけ算で数える</span></div></a>
+    <a class="theme" href="jukeizu/#3"><div class="n">3</div><div><b>たす？ かける？</b><span>「どれか1つ」と「1つずつ」を見分ける</span></div></a>
+    <a class="theme" href="jukeizu/#mix"><div class="n mix">★</div><div><b>ミックス</b><span>1〜3がまざって出る</span></div></a>
+  </div>
+  <a class="more" href="jukeizu/">じゅけいずラリーのメニュー・記録 →</a>
+</section>
+
+<h2><span class="sub kokugo">国語</span>テーマ</h2>
+<section class="unit">
+  <div class="themes" style="margin-top:0">
+    <a class="theme" href="../kanji-rally/"><div class="n k">漢</div><div><b>かんじラリー</b><span>漢字の読み・意味クイズ</span></div></a>
+    <a class="theme" href="../kotoba-rally/"><div class="n k">言</div><div><b>ことばラリー</b><span>ことばの意味クイズ</span></div></a>
+  </div>
+</section>
+
+<p class="soon">算数のテーマは、苦手な単元が出るたびにふえていきます。</p>
 </main>
 </body>
 </html>
