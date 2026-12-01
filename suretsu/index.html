@@ -250,7 +250,8 @@ table.grid td.q{outline:3px solid var(--ball);outline-offset:-3px;background:var
 <section id="parent" hidden>
   <div class="panel">
     <h2>おうちの人へ</h2>
-    <p class="note" style="margin:0">記録はこのタブレット（ブラウザ）の中だけに保存されます。1問は2〜4だんかいに分かれていて、どのだんかいで2回まちがえたかが「つまずき」に残ります（2回まちがえると相手のポイント）。</p>
+    <p class="note" id="sync" style="margin:0 0 6px;font-weight:700"></p>
+    <p class="note" style="margin:0">記録はGoogleスプレッドシート「さんすうラリー記録」にも送られるので、ほかの端末（Mac など）でこのページを開いても同じ記録が見られます。1問は2〜4だんかいに分かれていて、どのだんかいで2回まちがえたかが「つまずき」に残ります（2回まちがえると相手のポイント）。</p>
   </div>
   <div class="panel">
     <div class="lab">テーマ別</div>
@@ -568,6 +569,41 @@ const LS = 'sansu-rally/suretsu/v1';
 let DB = { games: [] };
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && Array.isArray(s.games)) DB = s; } catch (e) {}
 const saveDB = () => { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) {} };
+const APP = 'suretsu';
+/* ---------- スプレッドシートへの記録（Apps Script） ---------- */
+const API = 'https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec';
+const gid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+DB.games.forEach(g => { if (!g.id) g.id = gid(); });
+let sending = false, lastErr = false;
+function setSync() {
+  const el = $('sync'); if (!el) return;
+  const un = DB.games.filter(g => !g.synced).length;
+  el.textContent = !API ? '記録はこのタブレットの中だけに保存されています。'
+    : sending ? 'スプレッドシートに送信中…'
+    : un ? `まだ送れていない記録が${un}件あります（つぎに通信できたときに送ります）。`
+    : 'すべての記録をスプレッドシートに保存ずみです。';
+}
+function send() {
+  if (!API || sending) return setSync();
+  const un = DB.games.filter(g => !g.synced).slice(0, 20);
+  if (!un.length) return setSync();
+  sending = true; setSync();
+  const ops = un.map(g => ({ kind: 'game', app: APP, modeName: STAGE_NAME[g.mode] || String(g.mode),
+    g: Object.assign({}, g, { synced: undefined, items: g.items.map(x => Object.assign({ sn: STAGE_NAME[x.s] }, x)) }) }));
+  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', ops }) })
+    .then(r => r.json()).then(j => { if (j && j.ok) { un.forEach(g => g.synced = true); saveDB(); lastErr = false; } else lastErr = true; })
+    .catch(() => { lastErr = true; })
+    .finally(() => { sending = false; setSync(); if (!lastErr && DB.games.some(g => !g.synced)) send(); });
+}
+function loadRemote() {
+  if (!API) return Promise.resolve();
+  return fetch(API + '?action=state&app=' + APP, { credentials: 'omit' }).then(r => r.json()).then(j => {
+    const byId = new Map(DB.games.map(g => [g.id, g]));
+    (j.games || []).forEach(g => { const l = byId.get(g.id); if (l) l.synced = true; else DB.games.push(Object.assign(g, { synced: true })); });
+    DB.games.sort((a, b) => b.t - a.t); DB.games = DB.games.slice(0, 300); saveDB();
+  }).catch(() => {});
+}
+
 
 /* ================= 進行 ================= */
 let G = null;
@@ -659,8 +695,8 @@ function renderSteps(P) {
 }
 function finish() {
   G.active = false;
-  DB.games.unshift({ t: Date.now(), mode: G.mode, me: G.me, op: G.op, opp: G.opp, sec: Math.round((Date.now() - G.t0) / 1000), items: G.items });
-  DB.games = DB.games.slice(0, 300); saveDB();
+  DB.games.unshift({ id: gid(), t: Date.now(), mode: G.mode, me: G.me, op: G.op, opp: G.opp, sec: Math.round((Date.now() - G.t0) / 1000), items: G.items });
+  DB.games = DB.games.slice(0, 300); saveDB(); send();
   $('rScore').innerHTML = `${G.me} <small style="font-size:26px;color:var(--sub)">−</small> ${G.op}`;
   $('rVerdict').textContent = G.me > G.op ? `${G.opp}に勝った！ゲーム獲得！` : `${G.opp}にゲームをとられた…もう1ゲームいこう！`;
   const miss = G.items.filter(x => !x.ok);
@@ -691,9 +727,10 @@ $('quit').onclick = () => { if (confirm('このゲームをやめる？')) { G =
 $('again').onclick = () => startGame(G.mode);
 $('toHome').onclick = () => show('home');
 $('tabKid').onclick = () => show(G && G.active ? 'play' : 'home');
-$('tabParent').onclick = () => { renderParent(); show('parent'); };
+$('tabParent').onclick = () => { renderParent(); setSync(); show('parent'); loadRemote().then(() => { renderParent(); send(); }); };
 $('clearAll').onclick = () => { if (confirm('記録をぜんぶけします。よろしいですか？')) { DB = { games: [] }; saveDB(); renderParent(); refreshHome(); } };
 refreshHome();
+loadRemote().then(() => { refreshHome(); send(); });
 { const m = (location.hash.match(/^#(1|2|3|4|mix)$/) || [])[1]; if (m) startGame(m); }
 window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(1|2|3|4|mix)$/) || [])[1]; if (m) startGame(m); });
 </script>
