@@ -42,6 +42,10 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 .soon{color:var(--sub);font-size:14px;margin-top:22px}
 .more{margin-right:16px;padding:6px 0}.jump{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.jump a{color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:14px;text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:bold;font-size:16px;padding:12px}.jump b{background:var(--court-4);color:var(--court);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}.jump a:last-child b{background:var(--blue-4);color:var(--blue)}.jump a:hover,.theme:hover{border-color:var(--court)}.scores{padding:0;overflow:hidden}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;text-align:center}td,th{padding:10px 4px;border-bottom:1px solid var(--rule)}th{background:var(--court-4);color:var(--court);font-size:14px}td:first-child,th:first-child{text-align:left;padding-left:14px}td a,.quick a,summary{color:var(--blue);font-weight:bold}td button,.quick button{border:1px solid var(--rule);border-radius:10px;padding:9px;background:var(--card);font:inherit;font-weight:bold;color:var(--court);cursor:pointer}.note{font-size:13px;color:var(--sub);margin:10px 0}.quick{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.quick a,.quick button{font-size:14px}#records{padding:14px;background:var(--card);border-top:3px solid var(--court);overflow-wrap:anywhere}#records p,#records details{font-size:15px;margin:8px 0}summary{cursor:pointer}section,h2{scroll-margin-top:10px}#stats{font-size:14px;color:var(--sub);margin:4px 0}a:focus-visible,button:focus-visible{outline:3px solid var(--blue)}
 @media(max-width:630px){.jump{grid-template-columns:1fr 1fr}.jump a{padding:9px;font-size:14px}.jump b{width:26px;height:26px}body{padding:0 9px 34px}header{margin:0 -9px}td,th{padding:8px 2px;font-size:12px}td:first-child,th:first-child{padding-left:5px}td button{padding:8px 4px}td:first-child{max-width:68px}h2{font-size:19px}} 
+
+a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
+.finishTag{display:inline-block;font-style:normal;font-size:13px;font-weight:800;color:#185b40;background:#d4f1df;line-height:1.55;padding:1px 9px;border-radius:12px;margin:4px 0 0}
+.finishCount{font-size:14px;font-weight:700;color:#195d45;margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -52,14 +56,14 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh();RallyDrive.sync(true)">更新 ↻</button></div>
 <div class="quick" style="margin:10px 0"><span data-drive role="status" style="font-size:14px">記録を確認中</span><button id="setup" onclick="document.getElementById('connect').hidden=false;document.getElementById('code').focus()">端末を連携</button></div>
 <div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に12文字を入力してください。コードは10分間、1回限りです。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="password" id="code" autocomplete="off" aria-label="端末コード" maxlength="18" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
-<section class="unit scores"><table><thead><tr><th>分野</th><th>ゲーム</th><th>初回正解<br>／問題数</th><th>3問練習<br>セット数</th><th>最終学習</th><th>くわしく</th></tr></thead><tbody id="rows"></tbody></table><div id="records" hidden></div></section>
-<p class="note" id="caption">連携すると、スプレッドシートとこの端末の記録をまとめて表示します。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
+<section class="unit scores"><table><thead><tr><th>分野<br>完了数</th><th>ゲーム</th><th>初回正解<br>／問題数</th><th>3問練習<br>セット数</th><th>最終学習</th><th>くわしく</th></tr></thead><tbody id="rows"></tbody></table><div id="records" hidden></div></section>
+<p class="note" id="caption">✓ 完了は、勝ち負けに関係なく1ゲーム以上やり終えたテーマです。ミックスは別に数えます。連携すると、スプレッドシートとこの端末の記録をまとめて表示します。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
 
 <h2><span class="sub">算数</span>テーマ</h2>
 <section class="unit" id="jukeizu">
   <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>場合の数</h3>
   <div class="desc">じゅ形図・せきのほうそく・和のほうそく</div>
-  <div class="themes">
+  <div class="finishCount"></div><div class="themes">
     <a class="theme" href="jukeizu/#1"><div class="n">1</div><div><b>木をそだてよう</b><span>じゅ形図を自分でかいて、ぜんぶ見つける</span></div></a>
     <a class="theme" href="jukeizu/#2"><div class="n">2</div><div><b>かけ算でかぞえよう</b><span>木を1本だけ見て、かけ算で数える</span></div></a>
     <a class="theme" href="jukeizu/#3"><div class="n">3</div><div><b>たす？ かける？</b><span>「どれか1つ」と「1つずつ」を見分ける</span></div></a>
@@ -71,7 +75,7 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <section class="unit" id="suretsu">
   <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>数列（きそくせい）</h3>
   <div class="desc">等さ数列・三角数・四角数・分数の数列</div>
-  <div class="themes">
+  <div class="finishCount"></div><div class="themes">
     <a class="theme" href="suretsu/#1"><div class="n">1</div><div><b>ジャンプをかぞえよう</b><span>等さ数列。「番目−1」回ふえる</span></div></a>
     <a class="theme" href="suretsu/#2"><div class="n">2</div><div><b>碁石をならべよう</b><span>三角数と四角数</span></div></a>
     <a class="theme" href="suretsu/#3"><div class="n">3</div><div><b>ひょうの「だん」と「列」</b><span>四角数の表で、かどから数える</span></div></a>
@@ -85,7 +89,7 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <section class="unit" id="gyakusan">
   <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>逆算（ぎゃくざん）</h3>
   <div class="desc">□に入る数を、外がわからもどして考える</div>
-  <div class="themes">
+  <div class="finishCount"></div><div class="themes">
     <a class="theme" href="gyakusan/#1"><div class="n">1</div><div><b>もとにもどす</b><span>たす・ひく・かける・わるの反対</span></div></a>
     <a class="theme" href="gyakusan/#2"><div class="n">2</div><div><b>ひく数・わる数</b><span>□が右にあるときの考え方</span></div></a>
     <a class="theme" href="gyakusan/#3"><div class="n">3</div><div><b>つつみをほどく</b><span>2回・3回の計算をもどす</span></div></a>
@@ -99,7 +103,7 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <section class="unit" id="kakudo">
   <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>角度</h3>
   <div class="desc">線を動かして角を作る・図から角度をもとめる</div>
-  <div class="themes">
+  <div class="finishCount"></div><div class="themes">
     <a class="theme" href="kakudo/#1"><div class="n">1</div><div><b>角を作ろう</b><span>分度器の目もりを読もう</span></div></a>
     <a class="theme" href="kakudo/#2"><div class="n">2</div><div><b>一直線の角</b><span>まっすぐな角から考える</span></div></a>
     <a class="theme" href="kakudo/#3"><div class="n">3</div><div><b>三角形の角</b><span>3つの角の和を使う</span></div></a>
@@ -116,7 +120,7 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <section class="unit" id="bunsu">
   <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>分数のかけ算・わり算（1あたり）</h3>
   <div class="desc">2本の数直線で「1」を見て、かける・わるを決める ＋ 組合せ</div>
-  <div class="themes">
+  <div class="finishCount"></div><div class="themes">
     <a class="theme" href="bunsu/#1"><div class="n">1</div><div><b>帯分数の計算</b><span>仮分数にする → ひっくり返す → やく分</span></div></a>
     <a class="theme" href="bunsu/#2"><div class="n">2</div><div><b>「1」がわかっている → かける</b><span>1あたり × いくつ分</span></div></a>
     <a class="theme" href="bunsu/#3"><div class="n">3</div><div><b>「1」をもとめる → わる</b><span>わかっている量 ÷ いくつ分</span></div></a>
@@ -218,6 +222,22 @@ const units=[["jukeizu","場合の数"],["suretsu","数列・規則性",0],["gya
 const drills=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
 let data=[],selected=-1
 function read(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}}
+function showFinished(container,list){
+ const cards=container.querySelectorAll('a.theme,button.mode')
+ let count=0
+ for(const card of cards){
+  const mode=card.dataset.mode||card.hash.slice(1)
+  const n=list.filter(g=>String(g.mode)===mode).length
+  card.classList.toggle('finished',n>0)
+  let tag=card.querySelector('.finishTag')
+  if(!n){tag?.remove();continue}
+  count++
+  if(!tag){tag=document.createElement('em');tag.className='finishTag';card.querySelector('b').after(tag)}
+  tag.textContent='✓ 完了　'+n+'回'
+ }
+ container.querySelector('.finishCount').textContent='ラリー '+count+' / '+cards.length+' テーマ完了'+(count===cards.length?'　全部できた！':'')
+ return count+' / '+cards.length
+}
 function refresh(){
  const short=read('mathCourtV1');let games=0,sets=0,count=0
  data=units.map(([key,name,start])=>{
@@ -225,10 +245,16 @@ function refresh(){
  let items=list.flatMap(g=>g.items||[]),first=items.filter(x=>x.ok&&!x.d).length,practice=start==null?[]:drills.slice(start,start+4).map((n,j)=>({n,d:short[start+j],run:short['run'+(start+j)]}))
  let total=practice.reduce((a,x)=>a+(Number(x.d?.sets)||0),0),latest=Math.max(0,...list.map(g=>Number(g.t)||0),...practice.map(x=>Date.parse(x.d?.date)||0))
  games+=list.length;sets+=total;count+=items.length
- return {key,name,list,items,first,practice,total,latest}
+ const progress=showFinished(byId(key),list)
+ if(practice.length){
+  const link=byId(key).querySelector('a[href^="court/"]')
+  const done=practice.filter(x=>x.d?.sets>0).length
+  if(link)link.textContent='図でれんしゅう（3問） '+done+' / 4 完了 →'
+ }
+ return {key,name,list,items,first,practice,total,latest,progress}
  })
  byId('stats').textContent='ラリー '+games+'ゲーム ・ '+count+'問　／　3問練習 '+sets+'セット'
- byId('rows').innerHTML=data.map(({key,name,list,items,first,practice,total,latest},i)=>'<tr><td><a href="#'+key+'">'+name+'</a></td><td>'+list.length+'</td><td>'+(items.length?first+' / '+items.length:'—')+'</td><td>'+(practice.length?total:'—')+'</td><td>'+date(latest)+'</td><td><button aria-label="'+name+'の記録" onclick="detail('+i+')">記録 ›</button></td></tr>').join('')
+ byId('rows').innerHTML=data.map(({key,name,list,items,first,practice,total,latest,progress},i)=>'<tr><td><a href="#'+key+'">'+name+'</a><br><small>'+progress+'</small></td><td>'+list.length+'</td><td>'+(items.length?first+' / '+items.length:'—')+'</td><td>'+(practice.length?total:'—')+'</td><td>'+date(latest)+'</td><td><button aria-label="'+name+'の記録" onclick="detail('+i+')">記録 ›</button></td></tr>').join('')
  if(selected>=0)detail(selected,false)
 }
 function detail(i,focus=true){
