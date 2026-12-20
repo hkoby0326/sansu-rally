@@ -220,6 +220,9 @@ table.grid td.q{outline:3px solid var(--ball);outline-offset:-3px;background:var
     <button class="mode" data-mode="2"><div class="num">2</div><div><b>ひく数・わる数</b><span>□が右にあるときの考え方</span><i id="last2"></i></div></button>
     <button class="mode" data-mode="3"><div class="num">3</div><div><b>つつみをほどく</b><span>2回・3回の計算をもどす</span><i id="last3"></i></div></button>
     <button class="mode" data-mode="4"><div class="num">4</div><div><b>お話から式へ</b><span>全部の数から1箱分をもとめる</span><i id="last4"></i></div></button>
+    <button class="mode" data-mode="5"><div class="num">5</div><div><b>二重のかっこをほどく</b><span>応用 · ひく数・わる数がかっこのとき</span><i id="last5"></i></div></button>
+    <button class="mode" data-mode="6"><div class="num">6</div><div><b>同じ□がいくつもある式</b><span>応用 · □が何こ分あるか考えよう</span><i id="last6"></i></div></button>
+    <button class="mode" data-mode="7"><div class="num">7</div><div><b>お話を逆にたどる</b><span>応用 · 何日目？ もとの数は？ 1さつ何円？</span><i id="last7"></i></div></button>
     <button class="mode mix" data-mode="mix"><div class="num">★</div><div><b>ミックス</b><span>1〜4がまざって出るよ</span><i id="lastmix"></i></div></button>
   </div>
 </section>
@@ -278,7 +281,7 @@ const rnd = n => Math.floor(Math.random() * n);
 const ri = (a, b) => a + rnd(b - a + 1);
 const pick = a => a[rnd(a.length)];
 const OPPS = ['シナー', 'アルカラス', 'ジョコビッチ', 'ズベレフ', 'フリッツ', 'デミノー', 'ルーネ'];
-const STAGE_NAME = {"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"};
+const STAGE_NAME = {"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","5":"二重のかっこをほどく","6":"同じ□がいくつもある式","7":"お話を逆にたどる","mix":"ミックス"};
 const txt=(x,y,s,c='#153f38',z=17)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" text-anchor="middle">'+s+'</text>',svg=(s,w=460,h=180)=>'<svg viewBox="0 0 '+w+' '+h+'">'+s+'</svg>',line=(x,y,X,Y,c='#184e42',k=4)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+c+'" stroke-width="'+k+'" stroke-linecap="round"/>',circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',rep=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
 let step=0,ok=false;
 const T=n=>n*(n+1)/2
@@ -330,6 +333,62 @@ function build(st,r){
  return {text:item.story,logText,item,steps,after:L.map(x=>x.e).join('<br>'),vis:'<div id="model"></div>'}
 }
 const BANK=Object.fromEntries([1,2,3,4].map(st=>[st,[0,1,2].map(r=>({key:'gyakusan'+st+'_'+r,w:1,make:()=>build(st,r)}))]))
+
+function inverseChallenge(st,r){
+ const k=Math.floor(r/3),kind=r%3,x=7+k*3+kind,b=3+k,a=4+k*2+kind,c=5+kind+k
+ let text,check,steps=[],cards=[]
+ function add(lab,p,a,h,ex,card,u=''){steps.push({lab,p,a,h,ex,u});cards.push(card)}
+ const hot=v=>'<strong style="display:inline-block;padding:2px 7px;background:#ffe3ac;color:#693a0b;border-radius:7px">'+v+'</strong>'
+ const tile=n=>Array.from({length:n},()=>'<span style="display:inline-block;border:2px solid #29735c;border-radius:5px;padding:1px 6px;margin:2px">□</span>').join('')
+ if(st===5){
+  const times=kind===0,divide=kind===1
+  const inside=times?x+a:divide?x-a:x*b
+  const middle=times?inside*b:divide?inside*c:inside+a
+  const out=times?middle+18:divide?middle*b:middle+26
+  const result=times?18:divide?b:26
+  const left=times?'□ ＋ '+a:divide?'□ − '+a:'□ × '+b
+  const group='（'+left+'）'+(times?' × '+b:divide?' × '+c:' ＋ '+a)
+  const op=divide?'÷':'−'
+  text=out+' '+op+'〔'+group+'〕＝ '+result
+  add('〔 〕','〔 〕の中の計算の答えは？',middle,divide?'わる数を求めるには、わられる数を答えでわろう。':'引いた数は、もとの数から残りを引くとわかるよ。',out+op+result+'＝'+middle,out+' '+op+' '+hot('？')+' ＝ '+result)
+  const last=times?b:divide?c:a
+  add('（ ）','（ ）の中はいくつ？',inside,kind===2?'最後にたした数を引こう。':'かけた数でわってもどそう。',middle+(kind===2?'−':'÷')+last+'＝'+inside,hot('？')+(kind===2?' ＋ ':' × ')+last+' ＝ '+middle)
+  add('□','□に入る数は？',x,times?'たした数を引こう。':divide?'引いた数をたそう。':'かけた数でわろう。',inside+(times?'−':divide?'＋':'÷')+(kind===2?b:a)+'＝'+x,hot('□')+left.slice(1)+' ＝ '+inside)
+  check=text.replace('□',x)
+ }else if(st===6){
+  const n=kind===0?b+1:kind===1?b+2:b-1,total=x*n,answer=kind===1?total-a:total+a
+  const group='□ × '+b+[' ＋ □',' ＋ □ × 2',' − □'][kind]
+  text=group+(kind===1?' − ':' ＋ ')+a+' ＝ '+answer+'<br><small>どの□も同じ数だよ。</small>'
+  add('何こ分','□の部分をまとめると何こ分？',n,['□が1つなら1こ分。','2つのまとまりの箱を合わせよう。','右の□を1こ分引こう。'][kind],b+['＋1','＋2','−1'][kind]+'＝'+n+'こ分',tile(b)+(kind===2?' − ':' ＋ ')+tile(kind===1?2:1),'こ分')
+  add('合計','□ '+n+'こ分の合計は？',total,kind===1?'引いた分をもどすにはたし算。':'たした分を引いてもどそう。',answer+(kind===1?'＋':'−')+a+'＝'+total,hot('□ × '+n)+(kind===1?' − ':' ＋ ')+a+' ＝ '+answer)
+  add('□','□ 1こ分はいくつ？',x,'合計を□の個数でわろう。',total+'÷'+n+'＝'+x,tile(n)+' ＝ '+total)
+  check=text.split('<br>')[0].replaceAll('□',x)
+ }else if(kind===0){
+  const start=10+5*k,d=(x-1)*b,end=start+d
+  text='サーブの練習は1日目に'+start+'本。毎日、前の日より'+b+'本ずつふやしたよ。1日に'+end+'本打ったのは何日目？'
+  add('増えた分','1日目より何本多い？',d,'最後の本数から1日目の本数を引こう。',end+'−'+start+'＝'+d+'本',start+'本 → '+hot('＋？本')+' → '+end+'本','本')
+  add('回数','何回ふやした？',x-1,'増えた分を1回分でわろう。',d+'÷'+b+'＝'+(x-1)+'回',b+'本 × '+hot('？回')+' ＝ '+d+'本','回')
+  add('何日目','何日目に'+end+'本になった？',x,'1回ふやすと2日目。はじめの1日も数えよう。',(x-1)+'＋1＝'+x+'日目','1日目 → '+(x-1)+'回ふやす → '+hot('？日目'),'日目')
+  check=start+'＋'+b+'×（'+x+'−1）＝'+end+'本'
+ }else if(kind===1){
+  const per=x+c,all=per*b,old=all-a
+  text='ボールを'+a+'こもらい、'+b+'人で同じ数ずつ分けたよ。みんなが'+c+'こずつ使うと、1人に'+x+'こずつ残ったよ。もらう前は全部で何こ？'
+  add('1人分','使う前は1人何こ？',per,'残った数に使った分をもどそう。',x+'＋'+c+'＝'+per+'こ',hot('？こ')+' − '+c+'こ ＝ '+x+'こ','こ')
+  add('全員分','分ける直前は全部で何こ？',all,'1人分に人数をかけよう。',per+'×'+b+'＝'+all+'こ',per+'こ × '+b+'人 ＝ '+hot('？こ'),'こ')
+  add('はじめ','もらう前は何こ？',old,'もらって増えた分を引こう。',all+'−'+a+'＝'+old+'こ',hot('？こ')+' ＋ '+a+'こ ＝ '+all+'こ','こ')
+  check='（'+old+'＋'+a+'）÷'+b+'−'+c+'＝'+x+'こ'
+ }else{
+  const price=x*10,fee=a*10,cost=b*price,pay=cost+fee,cash=pay<=900?1000:2000,change=cash-pay
+  text='同じノートを'+b+'さつと、'+fee+'円のペンを1本買ったよ。'+cash+'円出すとおつりは'+change+'円。ノート1さつは何円？'
+  add('買い物','買い物の合計は何円？',pay,'出したお金からおつりを引こう。',cash+'−'+change+'＝'+pay+'円',cash+'円 − '+hot('？円')+' ＝ '+change+'円','円')
+  add('ノート代','ノートだけの合計は何円？',cost,'ペンの代金を引こう。',pay+'−'+fee+'＝'+cost+'円',hot('ノート代')+' ＋ '+fee+'円 ＝ '+pay+'円','円')
+  add('1さつ','ノート1さつは何円？',price,'ノート代を買ったノートの数でわろう。',cost+'÷'+b+'＝'+price+'円',hot('？円')+' × '+b+' ＝ '+cost+'円','円')
+  check=cash+'−（'+price+'×'+b+'＋'+fee+'）＝'+change+'円'
+ }
+ const draw=()=>'<div style="padding:14px 5px;text-align:center;font-size:clamp(16px,4vw,22px);font-weight:700;line-height:1.7">'+(cards[step]||'たしかめ　'+check)+'</div>'
+ return {text,logText:text.split('<br>')[0],steps,item:{init:0,draw},vis:'<div id="model"></div>',after:steps.map(s=>s.ex).join('<br>')}
+}
+for(const st of [5,6,7])BANK[st]=Array.from({length:12},(_,r)=>({key:'gyakusan'+st+'_'+r,w:1,make:()=>inverseChallenge(st,r)}))
 const LS = 'sansu-rally/gyakusan/v1';
 let DB = { games: [] };
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && Array.isArray(s.games)) DB = s; } catch (e) {}
@@ -340,7 +399,7 @@ const RallyDrive=(()=>{
 const endpoint='https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec',auth='sansu-rally/device2',names={jukeizu:{ 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' },
 suretsu:{ 1: 'ジャンプをかぞえよう', 2: '碁石をならべよう', 3: 'ひょうの「だん」と「列」', 4: '分数の数列', mix: 'ミックス' },
 bunsu:{ 1: '帯分数の計算', 2: '「1」がわかっている（かける）', 3: '「1」をもとめる（わる）', 4: 'かける？わる？', 5: 'えらび方（組合せ）', mix: 'ミックス' },
-gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"},
+gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","5":"二重のかっこをほどく","6":"同じ□がいくつもある式","7":"お話を逆にたどる","mix":"ミックス"},
 kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","mix":"ミックス"},drill:{}},apps=Object.keys(names)
 const keyOf=a=>'sansu-rally/'+a+'/v1',get=k=>{try{return localStorage.getItem(k)}catch{return null}},read=k=>JSON.parse(get(k)||'{}'),put=(k,d)=>localStorage.setItem(k,JSON.stringify(d)),games=a=>read(keyOf(a)).games||[]
 let busy=null,status=get(auth)?'連携済み':'未連携・この端末に保存',again=false
@@ -463,7 +522,7 @@ function setMsg(el, cls, html, shake) {
 function done(P, won, detail, afterHtml) {
   if (won) G.me++; else G.op++;
   updScore();
-  G.items.push({ s: P.stage, k: P.key, q: P.logText.replace(/<span class="fr"><i>([^<]*)<\/i><i>([^<]*)<\/i><\/span>/g, '$1/$2').replace(/<[^>]+>/g, '').slice(0, 70), ok: won, d: detail || '' });
+  G.items.push({ s: P.stage, sn: STAGE_NAME[P.stage], k: P.key, q: P.logText.replace(/<span class="fr"><i>([^<]*)<\/i><i>([^<]*)<\/i><\/span>/g, '$1/$2').replace(/<[^>]+>/g, '').slice(0, 70), ok: won, d: detail || '' });
   $('callNow').textContent = call();
   flash(won ? 'ナイスショット！' : `${G.opp}のポイント`, !won);
   const fb = document.createElement('div');
@@ -547,13 +606,13 @@ function show(id) {
 }
 const fmt = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 function refreshHome() {
-  ['1', '2', '3', '4', 'mix'].forEach(m => { const g = DB.games.find(x => String(x.mode) === m); $('last' + m).textContent = g ? `前回 ${g.me}−${g.op}（${fmt(g.t)}）` : ''; });
+  ['1', '2', '3', '4', '5', '6', '7', 'mix'].forEach(m => { const g = DB.games.find(x => String(x.mode) === m); $('last' + m).textContent = g ? `前回 ${g.me}−${g.op}（${fmt(g.t)}）` : ''; });
 }
 function renderParent() {
-  const st = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] };
+  const st = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0], 5: [0, 0], 6: [0, 0], 7: [0, 0] };
   DB.games.forEach(g => g.items.forEach(x => { st[x.s][0]++; if (x.ok) st[x.s][1]++; }));
   $('pStage').innerHTML = '<tr><th>テーマ</th><th class="n">問題</th><th class="n">とったポイント</th></tr>' +
-    [1, 2, 3, 4].map(s => `<tr><td>${s}. ${STAGE_NAME[s]}</td><td class="n">${st[s][0]}</td><td class="n">${st[s][0] ? `${st[s][1]}（${Math.round(st[s][1] / st[s][0] * 100)}%）` : '—'}</td></tr>`).join('');
+    [1, 2, 3, 4, 5, 6, 7].map(s => `<tr><td>${s}. ${STAGE_NAME[s]}</td><td class="n">${st[s][0]}</td><td class="n">${st[s][0] ? `${st[s][1]}（${Math.round(st[s][1] / st[s][0] * 100)}%）` : '—'}</td></tr>`).join('');
   const ms = []; DB.games.forEach(g => g.items.forEach(x => { if (x.d) ms.push({ t: g.t, ...x }); }));
   $('pMiss').innerHTML = ms.length ? '<tr><th>日時</th><th>問題</th><th>つまずき（△=ヒントで正解 ✕=2回まちがい）</th></tr>' + ms.slice(0, 40).map(x => `<tr><td class="n">${fmt(x.t)}</td><td>${safeRecord(x.q)}…</td><td>${safeRecord(x.d)}</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
   $('pGames').innerHTML = DB.games.length ? '<tr><th>日時</th><th>テーマ</th><th class="n">スコア</th><th class="n">時間</th></tr>' + DB.games.slice(0, 40).map(g => `<tr><td class="n">${fmt(g.t)}</td><td>${STAGE_NAME[g.mode]}</td><td class="n">${g.me}−${g.op}</td><td class="n">${Math.floor(g.sec / 60)}分${g.sec % 60}秒</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
@@ -567,8 +626,8 @@ $('tabParent').onclick = () => { renderParent(); setSync(); show('parent'); load
 
 refreshHome();
 loadRemote().then(refreshHome);
-{ const m = (location.hash.match(/^#(1|2|3|4|mix)$/) || [])[1]; if (m) startGame(m); }
-window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(1|2|3|4|mix)$/) || [])[1]; if (m) startGame(m); });
+{ const m = (location.hash.match(/^#([1-7]|mix)$/) || [])[1]; if (m) startGame(m); }
+window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#([1-7]|mix)$/) || [])[1]; if (m) startGame(m); });
 </script>
 </body>
 </html>
