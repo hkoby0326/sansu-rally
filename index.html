@@ -55,7 +55,7 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
 <nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#kokugo"><b>6</b>国語</a></nav>
 <div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh();RallyDrive.sync(true)">更新 ↻</button></div>
 <div class="quick" style="margin:10px 0"><span data-drive role="status" style="font-size:14px">記録を確認中</span><button id="setup" onclick="document.getElementById('connect').hidden=false;document.getElementById('code').focus()">端末を連携</button></div>
-<div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に12文字を入力してください。コードは10分間、1回限りです。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="password" id="code" autocomplete="off" aria-label="端末コード" maxlength="18" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
+<div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に4桁の数字を入力してください。コードは10分間、1回限りです。5回間違えたら再発行してください。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="text" id="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{4}" aria-label="端末コード（数字4桁）" placeholder="数字4桁" maxlength="4" minlength="4" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
 <section class="unit scores"><table><thead><tr><th>分野<br>完了数</th><th>ゲーム</th><th>初回正解<br>／問題数</th><th>3問練習<br>セット数</th><th>最終学習</th><th>くわしく</th></tr></thead><tbody id="rows"></tbody></table><div id="records" hidden></div></section>
 <p class="note" id="caption">✓ 完了は、勝ち負けに関係なく1ゲーム以上やり終えたテーマです。ミックスは別に数えます。連携すると、スプレッドシートとこの端末の記録をまとめて表示します。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
 
@@ -208,7 +208,7 @@ try{
 function sync(force=false){if(busy){if(force)again=true;return busy}
 busy=run().finally(()=>{busy=null;if(again){again=false;sync()}});return busy}
 async function pair(code){
- if(!/^[A-F0-9]{12}$/.test(code))return say('12文字のコードを入力してください')
+ if(!/^[0-9]{4}$/.test(code))return say('4桁の数字を入力してください')
  say('連携中…')
  try{const j=await request({action:'pair',code});if(!j.token)throw Error();localStorage.setItem(auth,j.token);await sync(true)}
  catch(e){say(e.message==='invalid_code'?'無効または期限切れです。もう一度発行してください。':'連携できませんでした。接続を確認してください')}
@@ -266,6 +266,7 @@ function detail(i,focus=true){
  if(focus)p.scrollIntoView({block:'nearest'})
 }
 refresh();addEventListener('pageshow',refresh);addEventListener('storage',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+byId('code').oninput=e=>{e.target.value=e.target.value.normalize('NFKC').replace(/[^0-9]/g,'')}
 byId('pairForm').onsubmit=async e=>{e.preventDefault();const b=byId('code'),code=b.value.trim().toUpperCase().replace(/\s/g,'');b.value='';await RallyDrive.pair(code);if(RallyDrive.linked())byId('connect').hidden=true}
 function paired(){refresh();byId('setup').textContent=RallyDrive.linked()?'再連携':'端末を連携'}
 addEventListener('rally-updated',paired);paired();RallyDrive.sync()
