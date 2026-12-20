@@ -49,10 +49,11 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <main>
 <div class="quick"><h2 id="menu"><span class="sub">算数・国語</span>分野一覧</h2><a href="#history">学習記録を見る ↓</a></div>
 <nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#kokugo"><b>6</b>国語</a></nav>
-<div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh()">更新 ↻</button></div>
-<div id="stats"></div>
+<div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh();RallyDrive.sync(true)">更新 ↻</button></div>
+<div class="quick" style="margin:10px 0"><span data-drive role="status" style="font-size:14px">記録を確認中</span><button id="setup" onclick="document.getElementById('connect').hidden=false;document.getElementById('code').focus()">端末を連携</button></div>
+<div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に12文字を入力してください。コードは10分間、1回限りです。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="password" id="code" autocomplete="off" aria-label="端末コード" maxlength="18" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
 <section class="unit scores"><table><thead><tr><th>分野</th><th>ゲーム</th><th>初回正解<br>／問題数</th><th>3問練習<br>セット数</th><th>最終学習</th><th>くわしく</th></tr></thead><tbody id="rows"></tbody></table><div id="records" hidden></div></section>
-<p class="note" id="caption">このブラウザの記録を表示。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
+<p class="note" id="caption">連携すると、スプレッドシートとこの端末の記録をまとめて表示します。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
 
 <h2><span class="sub">算数</span>テーマ</h2>
 <section class="unit" id="jukeizu">
@@ -134,6 +135,82 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 <a class="more" href="#menu">↑ 分野一覧へもどる</a>
 </main>
 <script>
+const RallyDrive=(()=>{
+const endpoint='https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec',auth='sansu-rally/device2',names={jukeizu:{ 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' },
+suretsu:{ 1: 'ジャンプをかぞえよう', 2: '碁石をならべよう', 3: 'ひょうの「だん」と「列」', 4: '分数の数列', mix: 'ミックス' },
+bunsu:{ 1: '帯分数の計算', 2: '「1」がわかっている（かける）', 3: '「1」をもとめる（わる）', 4: 'かける？わる？', 5: 'えらび方（組合せ）', mix: 'ミックス' },
+gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"},
+kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","mix":"ミックス"},drill:{}},apps=Object.keys(names)
+const keyOf=a=>'sansu-rally/'+a+'/v1',get=k=>{try{return localStorage.getItem(k)}catch{return null}},read=k=>JSON.parse(get(k)||'{}'),put=(k,d)=>localStorage.setItem(k,JSON.stringify(d)),games=a=>read(keyOf(a)).games||[]
+let busy=null,status=get(auth)?'連携済み':'未連携・この端末に保存',again=false
+const say=t=>{status=t;for(let el of document.querySelectorAll('[data-drive],#sync'))el.textContent=t}
+async function request(data){
+ const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:AbortSignal.timeout(35000)})
+ const j=await res.json()
+ if(!j.ok){if(j.error==='pair_required'&&get(auth)===data.token)localStorage.removeItem(auth);throw Error(j.error||'retry')}
+ return j
+}
+function merge(a,rows){
+ const m=new Map(games(a).map(g=>[g.id,g]))
+ for(const g of rows)if(g.id)m.set(g.id,{...g,synced:true})
+ put(keyOf(a),{games:[...m.values()].sort((a,b)=>b.t-a.t)})
+}
+function collect(){
+const ops=[]
+for(let a of apps){let list=games(a),changed=false
+ for(let g of list){if(!g.id){g.id=crypto.randomUUID();changed=true}
+ if(!g.synced)ops.push({kind:'game',app:a,modeName:g.drill?.title||names[a][g.mode]||String(g.mode),g:{...g,items:(g.items||[]).map(x=>({...x,sn:x.sn||names[a][x.s]||String(x.s)}))}})}
+ if(changed)put(keyOf(a),{games:list})}
+return ops}
+function drills(){
+ let d=read('mathCourtV1'),rows=games('drill')
+ for(let i=0;i<12;i++){
+ let records=rows.filter(x=>x.drill?.i===i);if(!records.length)continue
+ const last=records[0],v=last.drill,sets=records.reduce((n,x)=>n+(x.drill.legacy||1),0)
+ d[i]={sets,clean:last.me,miss:v.miss,hints:v.hints,review:v.review||[],date:v.date||new Date(last.t).toLocaleDateString('ja-JP')}
+ }
+ put('mathCourtV1',d)
+}
+function migrate(){
+ let d=read('mathCourtV1'),rows=games('drill')
+ if(get('sansu-rally/legacy2'))return
+ const labels=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
+ for(let i=0;i<12;i++){const v=d[i];if(v?.sets&&!rows.some(x=>x.drill?.i===i)){
+ rows.push({id:crypto.randomUUID(),mode:String(i),t:Date.parse(v.date)||0,me:v.clean,op:3-v.clean,opp:'過去の集計',sec:0,items:[],drill:{i,title:labels[i]+'（過去'+v.sets+'セット・直近の結果）',legacy:v.sets,miss:v.miss,hints:v.hints,date:v.date,review:v.review||[]}})}}
+ put(keyOf('drill'),{games:rows});localStorage.setItem('sansu-rally/legacy2','1')
+}
+async function run(){
+let token=get(auth);if(!token){say('未連携・この端末に保存');return}
+say('同期中…')
+try{
+ migrate()
+ let ops=collect()
+ while(ops.length){
+ const batch=ops.splice(0,15)
+ await request({action:'save',token,ops:batch})
+ for(let a of new Set(batch.map(x=>x.app)))merge(a,batch.filter(x=>x.app===a).map(x=>x.g))
+ }
+ const data=await request({action:'state',token})
+ if(!Array.isArray(data.games)||get(auth)!==token)throw Error()
+ for(const a of apps)merge(a,data.games.filter(g=>g.app===a))
+ drills()
+ say('同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}))
+ window.dispatchEvent(new Event('rally-updated'))
+}catch(e){say(get(auth)?'同期を再試行してください。記録は端末に残ります。':'端末を再連携してください')}
+}
+function sync(force=false){if(busy){if(force)again=true;return busy}
+busy=run().finally(()=>{busy=null;if(again){again=false;sync()}});return busy}
+async function pair(code){
+ if(!/^[A-F0-9]{12}$/.test(code))return say('12文字のコードを入力してください')
+ say('連携中…')
+ try{const j=await request({action:'pair',code});if(!j.token)throw Error();localStorage.setItem(auth,j.token);await sync(true)}
+ catch(e){say(e.message==='invalid_code'?'無効または期限切れです。もう一度発行してください。':'連携できませんでした。接続を確認してください')}
+}
+function add(g){try{migrate();const rows=games('drill');if(!rows.some(x=>x.id===g.id))rows.unshift(g);put(keyOf('drill'),{games:rows});sync(true)}catch{say('端末の保存容量をご確認ください')}}
+window.addEventListener('online',()=>sync());window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+return {sync,pair,add,games,merge,migrate,show:()=>say(status),linked:()=>!!get(auth)}
+})();
+
 const units=[["jukeizu","場合の数"],["suretsu","数列・規則性",0],["gyakusan","逆算",4],["kakudo","角度",8],["bunsu","分数の計算"]],byId=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=t=>t?new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}):'—'
 const drills=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
 let data=[],selected=-1
@@ -160,5 +237,8 @@ function detail(i,focus=true){
  if(focus)p.scrollIntoView({block:'nearest'})
 }
 refresh();addEventListener('pageshow',refresh);addEventListener('storage',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+byId('pairForm').onsubmit=async e=>{e.preventDefault();const b=byId('code'),code=b.value.trim().toUpperCase().replace(/\s/g,'');b.value='';await RallyDrive.pair(code);if(RallyDrive.linked())byId('connect').hidden=true}
+function paired(){refresh();byId('setup').textContent=RallyDrive.linked()?'再連携':'端末を連携'}
+addEventListener('rally-updated',paired);paired();RallyDrive.sync()
 </script></body>
 </html>
