@@ -104,6 +104,9 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
     <a class="theme" href="kakudo/#2"><div class="n">2</div><div><b>一直線の角</b><span>まっすぐな角から考える</span></div></a>
     <a class="theme" href="kakudo/#3"><div class="n">3</div><div><b>三角形の角</b><span>3つの角の和を使う</span></div></a>
     <a class="theme" href="kakudo/#4"><div class="n">4</div><div><b>平行線の角</b><span>同じ向きの角と、となりの角</span></div></a>
+    <a class="theme" href="kakudo/#5"><div class="n">5</div><div><b>二等辺三角形と外角</b><span>応用 · 等しい角を見つけよう</span></div></a>
+    <a class="theme" href="kakudo/#6"><div class="n">6</div><div><b>おり返しとおり目</b><span>応用 · 重なる角から逆に考えよう</span></div></a>
+    <a class="theme" href="kakudo/#7"><div class="n">7</div><div><b>直角と角の二等分線</b><span>応用 · 角を分けて、組み合わせよう</span></div></a>
     <a class="theme" href="kakudo/#mix"><div class="n mix">★</div><div><b>ミックス</b><span>1〜4がまざって出る</span></div></a>
   </div>
   <a class="more" href="court/?unit=kakudo">図でれんしゅう（3問） →</a>
@@ -140,7 +143,7 @@ const endpoint='https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oS
 suretsu:{ 1: 'ジャンプをかぞえよう', 2: '碁石をならべよう', 3: 'ひょうの「だん」と「列」', 4: '分数の数列', mix: 'ミックス' },
 bunsu:{ 1: '帯分数の計算', 2: '「1」がわかっている（かける）', 3: '「1」をもとめる（わる）', 4: 'かける？わる？', 5: 'えらび方（組合せ）', mix: 'ミックス' },
 gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"},
-kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","mix":"ミックス"},drill:{}},apps=Object.keys(names)
+kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","5":"二等辺三角形と外角","6":"おり返しとおり目","7":"直角と角の二等分線","mix":"ミックス"},drill:{}},apps=Object.keys(names)
 const keyOf=a=>'sansu-rally/'+a+'/v1',get=k=>{try{return localStorage.getItem(k)}catch{return null}},read=k=>JSON.parse(get(k)||'{}'),put=(k,d)=>localStorage.setItem(k,JSON.stringify(d)),games=a=>read(keyOf(a)).games||[]
 let busy=null,status=get(auth)?'連携済み':'未連携・この端末に保存',again=false
 const say=t=>{status=t;for(let el of document.querySelectorAll('[data-drive],#sync'))el.textContent=t}
