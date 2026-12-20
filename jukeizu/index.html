@@ -231,7 +231,7 @@ table.st td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <div class="panel">
     <div class="lab">ゲームの記録（新しい順）</div>
     <table class="st" id="pGames"></table>
-    <button class="danger" id="clearAll">記録をぜんぶけす</button>
+    <a href="../#history" style="color:var(--court)">端末の連携・全分野の記録 →</a>
   </div>
 </section>
 
@@ -417,38 +417,90 @@ try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s && Array.i
 const saveDB = () => { try { localStorage.setItem(LS, JSON.stringify(DB)); } catch (e) {} };
 const APP = 'jukeizu';
 /* ---------- スプレッドシートへの記録（Apps Script） ---------- */
-const API = 'https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec';
-const gid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-DB.games.forEach(g => { if (!g.id) g.id = gid(); });
-let sending = false, lastErr = false;
-function setSync() {
-  const el = $('sync'); if (!el) return;
-  const un = DB.games.filter(g => !g.synced).length;
-  el.textContent = !API ? '記録はこのタブレットの中だけに保存されています。'
-    : sending ? 'スプレッドシートに送信中…'
-    : un ? `まだ送れていない記録が${un}件あります（つぎに通信できたときに送ります）。`
-    : 'すべての記録をスプレッドシートに保存ずみです。';
+const RallyDrive=(()=>{
+const endpoint='https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec',auth='sansu-rally/device2',names={jukeizu:{ 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' },
+suretsu:{ 1: 'ジャンプをかぞえよう', 2: '碁石をならべよう', 3: 'ひょうの「だん」と「列」', 4: '分数の数列', mix: 'ミックス' },
+bunsu:{ 1: '帯分数の計算', 2: '「1」がわかっている（かける）', 3: '「1」をもとめる（わる）', 4: 'かける？わる？', 5: 'えらび方（組合せ）', mix: 'ミックス' },
+gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"},
+kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","mix":"ミックス"},drill:{}},apps=Object.keys(names)
+const keyOf=a=>'sansu-rally/'+a+'/v1',get=k=>{try{return localStorage.getItem(k)}catch{return null}},read=k=>JSON.parse(get(k)||'{}'),put=(k,d)=>localStorage.setItem(k,JSON.stringify(d)),games=a=>read(keyOf(a)).games||[]
+let busy=null,status=get(auth)?'連携済み':'未連携・この端末に保存',again=false
+const say=t=>{status=t;for(let el of document.querySelectorAll('[data-drive],#sync'))el.textContent=t}
+async function request(data){
+ const res=await fetch(endpoint,{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:AbortSignal.timeout(35000)})
+ const j=await res.json()
+ if(!j.ok){if(j.error==='pair_required'&&get(auth)===data.token)localStorage.removeItem(auth);throw Error(j.error||'retry')}
+ return j
 }
-function send() {
-  if (!API || sending) return setSync();
-  const un = DB.games.filter(g => !g.synced).slice(0, 20);
-  if (!un.length) return setSync();
-  sending = true; setSync();
-  const ops = un.map(g => ({ kind: 'game', app: APP, modeName: STAGE_NAME[g.mode] || String(g.mode),
-    g: Object.assign({}, g, { synced: undefined, items: g.items.map(x => Object.assign({ sn: STAGE_NAME[x.s] }, x)) }) }));
-  fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'save', ops }) })
-    .then(r => r.json()).then(j => { if (j && j.ok) { un.forEach(g => g.synced = true); saveDB(); lastErr = false; } else lastErr = true; })
-    .catch(() => { lastErr = true; })
-    .finally(() => { sending = false; setSync(); if (!lastErr && DB.games.some(g => !g.synced)) send(); });
+function merge(a,rows){
+ const m=new Map(games(a).map(g=>[g.id,g]))
+ for(const g of rows)if(g.id)m.set(g.id,{...g,synced:true})
+ put(keyOf(a),{games:[...m.values()].sort((a,b)=>b.t-a.t)})
 }
-function loadRemote() {
-  if (!API) return Promise.resolve();
-  return fetch(API + '?action=state&app=' + APP, { credentials: 'omit' }).then(r => r.json()).then(j => {
-    const byId = new Map(DB.games.map(g => [g.id, g]));
-    (j.games || []).forEach(g => { const l = byId.get(g.id); if (l) l.synced = true; else DB.games.push(Object.assign(g, { synced: true })); });
-    DB.games.sort((a, b) => b.t - a.t); DB.games = DB.games.slice(0, 300); saveDB();
-  }).catch(() => {});
+function collect(){
+const ops=[]
+for(let a of apps){let list=games(a),changed=false
+ for(let g of list){if(!g.id){g.id=crypto.randomUUID();changed=true}
+ if(!g.synced)ops.push({kind:'game',app:a,modeName:g.drill?.title||names[a][g.mode]||String(g.mode),g:{...g,items:(g.items||[]).map(x=>({...x,sn:x.sn||names[a][x.s]||String(x.s)}))}})}
+ if(changed)put(keyOf(a),{games:list})}
+return ops}
+function drills(){
+ let d=read('mathCourtV1'),rows=games('drill')
+ for(let i=0;i<12;i++){
+ let records=rows.filter(x=>x.drill?.i===i);if(!records.length)continue
+ const last=records[0],v=last.drill,sets=records.reduce((n,x)=>n+(x.drill.legacy||1),0)
+ d[i]={sets,clean:last.me,miss:v.miss,hints:v.hints,review:v.review||[],date:v.date||new Date(last.t).toLocaleDateString('ja-JP')}
+ }
+ put('mathCourtV1',d)
 }
+function migrate(){
+ let d=read('mathCourtV1'),rows=games('drill')
+ if(get('sansu-rally/legacy2'))return
+ const labels=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
+ for(let i=0;i<12;i++){const v=d[i];if(v?.sets&&!rows.some(x=>x.drill?.i===i)){
+ rows.push({id:crypto.randomUUID(),mode:String(i),t:Date.parse(v.date)||0,me:v.clean,op:3-v.clean,opp:'過去の集計',sec:0,items:[],drill:{i,title:labels[i]+'（過去'+v.sets+'セット・直近の結果）',legacy:v.sets,miss:v.miss,hints:v.hints,date:v.date,review:v.review||[]}})}}
+ put(keyOf('drill'),{games:rows});localStorage.setItem('sansu-rally/legacy2','1')
+}
+async function run(){
+let token=get(auth);if(!token){say('未連携・この端末に保存');return}
+say('同期中…')
+try{
+ migrate()
+ let ops=collect()
+ while(ops.length){
+ const batch=ops.splice(0,15)
+ await request({action:'save',token,ops:batch})
+ for(let a of new Set(batch.map(x=>x.app)))merge(a,batch.filter(x=>x.app===a).map(x=>x.g))
+ }
+ const data=await request({action:'state',token})
+ if(!Array.isArray(data.games)||get(auth)!==token)throw Error()
+ for(const a of apps)merge(a,data.games.filter(g=>g.app===a))
+ drills()
+ say('同期済み '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}))
+ window.dispatchEvent(new Event('rally-updated'))
+}catch(e){say(get(auth)?'同期を再試行してください。記録は端末に残ります。':'端末を再連携してください')}
+}
+function sync(force=false){if(busy){if(force)again=true;return busy}
+busy=run().finally(()=>{busy=null;if(again){again=false;sync()}});return busy}
+async function pair(code){
+ if(!/^[A-F0-9]{12}$/.test(code))return say('12文字のコードを入力してください')
+ say('連携中…')
+ try{const j=await request({action:'pair',code});if(!j.token)throw Error();localStorage.setItem(auth,j.token);await sync(true)}
+ catch(e){say(e.message==='invalid_code'?'無効または期限切れです。もう一度発行してください。':'連携できませんでした。接続を確認してください')}
+}
+function add(g){try{migrate();const rows=games('drill');if(!rows.some(x=>x.id===g.id))rows.unshift(g);put(keyOf('drill'),{games:rows});sync(true)}catch{say('端末の保存容量をご確認ください')}}
+window.addEventListener('online',()=>sync());window.addEventListener('pageshow',e=>{if(e.persisted)sync()})
+return {sync,pair,add,games,merge,migrate,show:()=>say(status),linked:()=>!!get(auth)}
+})();
+const gid=()=>crypto.randomUUID()
+DB.games.forEach(g=>{if(!g.id)g.id=gid()})
+function setSync(){RallyDrive.show()}
+function safeRecord(v){return String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+function reRead(){DB.games=RallyDrive.games(APP);refreshHome();if(!$('parent').hidden)renderParent()}
+function send(){RallyDrive.sync(true)}
+function loadRemote(){return RallyDrive.sync()}
+window.addEventListener('rally-updated',reRead)
+
 
 const STAGE_NAME = { 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' };
 
@@ -733,15 +785,16 @@ function renderOp(P) {
 
 /* ---------- けっか ---------- */
 function finish() {
+  DB.games=RallyDrive.games(APP);
   G.active = false;
   const g = { t: Date.now(), mode: G.mode, me: G.me, op: G.op, opp: G.opp, sec: Math.round((Date.now() - G.t0) / 1000), items: G.items };
   g.id = gid();
-  DB.games.unshift(g); DB.games = DB.games.slice(0, 300); saveDB(); send();
+  DB.games.unshift(g);  saveDB(); send();
   $('rScore').innerHTML = `${G.me} <small style="font-size:26px;color:var(--sub)">−</small> ${G.op}`;
   $('rVerdict').textContent = G.me > G.op ? `${G.opp}に勝った！ゲーム獲得！` : `${G.opp}にゲームをとられた…もう1ゲームいこう！`;
   const miss = G.items.filter(x => !x.ok);
   $('rMissBox').hidden = !miss.length;
-  $('rMiss').innerHTML = miss.map(x => `<li>${x.q}…</li>`).join('');
+  $('rMiss').innerHTML = miss.map(x => `<li>${safeRecord(x.q)}…</li>`).join('');
   show('result'); refreshHome();
 }
 
@@ -761,7 +814,7 @@ function renderParent() {
   $('pStage').innerHTML = '<tr><th>ステージ</th><th class="n">問題</th><th class="n">とったポイント</th></tr>' +
     [1, 2, 3].map(s => `<tr><td>${s}. ${STAGE_NAME[s]}</td><td class="n">${st[s][0]}</td><td class="n">${st[s][0] ? `${st[s][1]}（${Math.round(st[s][1] / st[s][0] * 100)}%）` : '—'}</td></tr>`).join('');
   const ms = []; DB.games.forEach(g => g.items.forEach(x => { if (x.d) ms.push({ t: g.t, ...x }); }));
-  $('pMiss').innerHTML = ms.length ? '<tr><th>日時</th><th>問題</th><th>つまずき</th></tr>' + ms.slice(0, 40).map(x => `<tr><td class="n">${fmt(x.t)}</td><td>${x.q}…</td><td>${x.ok ? '' : '✕ '}${x.d}</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
+  $('pMiss').innerHTML = ms.length ? '<tr><th>日時</th><th>問題</th><th>つまずき</th></tr>' + ms.slice(0, 40).map(x => `<tr><td class="n">${fmt(x.t)}</td><td>${safeRecord(x.q)}…</td><td>${x.ok ? '' : '✕ '}${safeRecord(x.d)}</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
   $('pGames').innerHTML = DB.games.length ? '<tr><th>日時</th><th>モード</th><th class="n">スコア</th><th class="n">時間</th></tr>' + DB.games.slice(0, 40).map(g => `<tr><td class="n">${fmt(g.t)}</td><td>${STAGE_NAME[g.mode]}</td><td class="n">${g.me}−${g.op}</td><td class="n">${Math.floor(g.sec / 60)}分${g.sec % 60}秒</td></tr>`).join('') : '<tr><td class="note">まだありません</td></tr>';
 }
 document.querySelectorAll('.mode').forEach(b => b.onclick = () => startGame(b.dataset.mode));
@@ -769,10 +822,10 @@ $('quit').onclick = () => { if (confirm('このゲームをやめる？')) { G =
 $('again').onclick = () => startGame(G.mode);
 $('toHome').onclick = () => show('home');
 $('tabKid').onclick = () => show(G && G.active ? 'play' : 'home');
-$('tabParent').onclick = () => { renderParent(); setSync(); show('parent'); loadRemote().then(() => { renderParent(); send(); }); };
-$('clearAll').onclick = () => { if (confirm('記録をぜんぶけします。よろしいですか？')) { DB = { games: [] }; saveDB(); renderParent(); refreshHome(); } };
+$('tabParent').onclick = () => { renderParent(); setSync(); show('parent'); loadRemote().then(renderParent); };
+
 refreshHome();
-loadRemote().then(() => { refreshHome(); send(); });
+loadRemote().then(refreshHome);
 { const m = (location.hash.match(/^#(1|2|3|mix)$/) || [])[1]; if (m) startGame(m); }
 window.addEventListener('hashchange', () => { const m = (location.hash.match(/^#(1|2|3|mix)$/) || [])[1]; if (m) startGame(m); });
 </script>
