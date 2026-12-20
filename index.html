@@ -40,15 +40,23 @@ a.theme b{display:block;font-family:"Zen Maru Gothic",sans-serif;font-size:18px;
 a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 .more{display:inline-block;margin-top:10px;font-size:14px;color:var(--court);font-weight:700}
 .soon{color:var(--sub);font-size:14px;margin-top:22px}
+.more{margin-right:16px;padding:6px 0}.jump{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.jump a{color:var(--ink);background:var(--card);border:1px solid var(--rule);border-radius:14px;text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:bold;font-size:16px;padding:12px}.jump b{background:var(--court-4);color:var(--court);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}.jump a:last-child b{background:var(--blue-4);color:var(--blue)}.jump a:hover,.theme:hover{border-color:var(--court)}.scores{padding:0;overflow:hidden}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;text-align:center}td,th{padding:10px 4px;border-bottom:1px solid var(--rule)}th{background:var(--court-4);color:var(--court);font-size:14px}td:first-child,th:first-child{text-align:left;padding-left:14px}td a,.quick a,summary{color:var(--blue);font-weight:bold}td button,.quick button{border:1px solid var(--rule);border-radius:10px;padding:9px;background:var(--card);font:inherit;font-weight:bold;color:var(--court);cursor:pointer}.note{font-size:13px;color:var(--sub);margin:10px 0}.quick{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.quick a,.quick button{font-size:14px}#records{padding:14px;background:var(--card);border-top:3px solid var(--court);overflow-wrap:anywhere}#records p,#records details{font-size:15px;margin:8px 0}summary{cursor:pointer}section,h2{scroll-margin-top:10px}#stats{font-size:14px;color:var(--sub);margin:4px 0}a:focus-visible,button:focus-visible{outline:3px solid var(--blue)}
+@media(max-width:630px){.jump{grid-template-columns:1fr 1fr}.jump a{padding:9px;font-size:14px}.jump b{width:26px;height:26px}body{padding:0 9px 34px}header{margin:0 -9px}td,th{padding:8px 2px;font-size:12px}td:first-child,th:first-child{padding-left:5px}td button{padding:8px 4px}td:first-child{max-width:68px}h2{font-size:19px}} 
 </style>
 </head>
 <body>
 <header><div class="hin"><div class="ball" aria-hidden="true"></div><div><h1>さんすうラリー</h1><p>やりたいテーマをえらんでね</p></div></div></header>
 <main>
+<div class="quick"><h2 id="menu"><span class="sub">算数・国語</span>分野一覧</h2><a href="#history">学習記録を見る ↓</a></div>
+<nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#kokugo"><b>6</b>国語</a></nav>
+<div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh()">更新 ↻</button></div>
+<div id="stats"></div>
+<section class="unit scores"><table><thead><tr><th>分野</th><th>ゲーム</th><th>初回正解<br>／問題数</th><th>3問練習<br>セット数</th><th>最終学習</th><th>くわしく</th></tr></thead><tbody id="rows"></tbody></table><div id="records" hidden></div></section>
+<p class="note" id="caption">このブラウザの記録を表示。初回正解はラリーで全ステップを一度で正解した問題です。3問練習は別集計。日付のない過去の練習は回数だけ反映します。</p>
 
 <h2><span class="sub">算数</span>テーマ</h2>
-<section class="unit">
-  <h3>場合の数</h3>
+<section class="unit" id="jukeizu">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>場合の数</h3>
   <div class="desc">じゅ形図・せきのほうそく・和のほうそく</div>
   <div class="themes">
     <a class="theme" href="jukeizu/#1"><div class="n">1</div><div><b>木をそだてよう</b><span>じゅ形図を自分でかいて、ぜんぶ見つける</span></div></a>
@@ -59,8 +67,8 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
   <a class="more" href="jukeizu/">じゅけいずラリーのメニュー・記録 →</a>
 </section>
 
-<section class="unit">
-  <h3>数列（きそくせい）</h3>
+<section class="unit" id="suretsu">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>数列（きそくせい）</h3>
   <div class="desc">等さ数列・三角数・四角数・分数の数列</div>
   <div class="themes">
     <a class="theme" href="suretsu/#1"><div class="n">1</div><div><b>ジャンプをかぞえよう</b><span>等さ数列。「番目−1」回ふえる</span></div></a>
@@ -73,8 +81,8 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
   <a class="more" href="suretsu/">すうれつラリーのメニュー・記録 →</a>
 </section>
 
-<section class="unit">
-  <h3>逆算（ぎゃくざん）</h3>
+<section class="unit" id="gyakusan">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>逆算（ぎゃくざん）</h3>
   <div class="desc">□に入る数を、外がわからもどして考える</div>
   <div class="themes">
     <a class="theme" href="gyakusan/#1"><div class="n">1</div><div><b>もとにもどす</b><span>たす・ひく・かける・わるの反対</span></div></a>
@@ -87,8 +95,8 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
   <a class="more" href="gyakusan/">ぎゃくざんラリーのメニュー・記録 →</a>
 </section>
 
-<section class="unit">
-  <h3>角度</h3>
+<section class="unit" id="kakudo">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>角度</h3>
   <div class="desc">線を動かして角を作る・図から角度をもとめる</div>
   <div class="themes">
     <a class="theme" href="kakudo/#1"><div class="n">1</div><div><b>角を作ろう</b><span>分度器の目もりを読もう</span></div></a>
@@ -101,8 +109,8 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
   <a class="more" href="kakudo/">かくどラリーのメニュー・記録 →</a>
 </section>
 
-<section class="unit">
-  <h3>分数のかけ算・わり算（1あたり）</h3>
+<section class="unit" id="bunsu">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>分数のかけ算・わり算（1あたり）</h3>
   <div class="desc">2本の数直線で「1」を見て、かける・わるを決める ＋ 組合せ</div>
   <div class="themes">
     <a class="theme" href="bunsu/#1"><div class="n">1</div><div><b>帯分数の計算</b><span>仮分数にする → ひっくり返す → やく分</span></div></a>
@@ -116,14 +124,41 @@ a.theme span{display:block;font-size:13px;color:var(--sub);line-height:1.45}
 </section>
 
 <h2><span class="sub kokugo">国語</span>テーマ</h2>
-<section class="unit">
+<section class="unit" id="kokugo">
   <div class="themes" style="margin-top:0">
     <a class="theme" href="../kanji-rally/"><div class="n k">漢</div><div><b>かんじラリー</b><span>漢字の読み・意味クイズ</span></div></a>
     <a class="theme" href="../kotoba-rally/"><div class="n k">言</div><div><b>ことばラリー</b><span>ことばの意味クイズ</span></div></a>
   </div>
 </section>
 
-<p class="soon">算数のテーマは、苦手な単元が出るたびにふえていきます。</p>
+<a class="more" href="#menu">↑ 分野一覧へもどる</a>
 </main>
-</body>
+<script>
+const units=[["jukeizu","場合の数"],["suretsu","数列・規則性",0],["gyakusan","逆算",4],["kakudo","角度",8],["bunsu","分数の計算"]],byId=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=t=>t?new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}):'—'
+const drills=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
+let data=[],selected=-1
+function read(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}}
+function refresh(){
+ const short=read('mathCourtV1');let games=0,sets=0,count=0
+ data=units.map(([key,name,start])=>{
+ let list=read('sansu-rally/'+key+'/v1').games||[];if(!Array.isArray(list))list=[]
+ let items=list.flatMap(g=>g.items||[]),first=items.filter(x=>x.ok&&!x.d).length,practice=start==null?[]:drills.slice(start,start+4).map((n,j)=>({n,d:short[start+j],run:short['run'+(start+j)]}))
+ let total=practice.reduce((a,x)=>a+(Number(x.d?.sets)||0),0),latest=Math.max(0,...list.map(g=>Number(g.t)||0),...practice.map(x=>Date.parse(x.d?.date)||0))
+ games+=list.length;sets+=total;count+=items.length
+ return {key,name,list,items,first,practice,total,latest}
+ })
+ byId('stats').textContent='ラリー '+games+'ゲーム ・ '+count+'問　／　3問練習 '+sets+'セット'
+ byId('rows').innerHTML=data.map(({key,name,list,items,first,practice,total,latest},i)=>'<tr><td><a href="#'+key+'">'+name+'</a></td><td>'+list.length+'</td><td>'+(items.length?first+' / '+items.length:'—')+'</td><td>'+(practice.length?total:'—')+'</td><td>'+date(latest)+'</td><td><button aria-label="'+name+'の記録" onclick="detail('+i+')">記録 ›</button></td></tr>').join('')
+ if(selected>=0)detail(selected,false)
+}
+function detail(i,focus=true){
+ selected=i;let {key,name,list,items,first,practice}=data[i],p=byId('records');p.hidden=false
+ const labels=Array.from(byId(key).querySelectorAll('.theme b'),el=>el.textContent)
+ p.innerHTML='<div class="quick"><b>'+name+'</b><button onclick="selected=-1;byId(\'records\').hidden=true">閉じる ×</button></div><div class="quick"><a href="#'+key+'">テーマを選ぶ ↓</a><a href="'+key+'/">ラリーのメニュー・記録 →</a></div>'+
+ (list.length?'<p>最近のゲーム（最大10件）</p>'+list.slice().sort((a,b)=>b.t-a.t).slice(0,10).map(g=>'<details><summary>'+date(g.t)+'　'+esc(labels[g.mode==='mix'?labels.length-1:Number(g.mode)-1]||'ラリー')+'　'+esc(g.me)+' − '+esc(g.op)+'</summary>'+(g.items||[]).map(x=>'<p>'+esc(x.q)+'　'+esc(x.d||(x.ok?'初回正解':'見直し'))+'</p>').join('')+'</details>').join(''):'<p>このブラウザにはまだゲームの記録がありません。</p>')+
+ (practice.length?'<a class="more" href="court/?unit='+key+'">図でれんしゅう（3問） →</a>'+practice.map(({n,d,run})=>'<p>'+n+'　'+(d?Number(d.sets)+'セット・前回の自力正解 '+Number(d.clean)+'/3':'未完了')+(run?'　途中 '+Number(run.r)+'/3':'')+'</p>').join(''):'')
+ if(focus)p.scrollIntoView({block:'nearest'})
+}
+refresh();addEventListener('pageshow',refresh);addEventListener('storage',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})
+</script></body>
 </html>
