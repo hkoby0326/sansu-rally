@@ -94,6 +94,9 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
     <a class="theme" href="gyakusan/#2"><div class="n">2</div><div><b>ひく数・わる数</b><span>□が右にあるときの考え方</span></div></a>
     <a class="theme" href="gyakusan/#3"><div class="n">3</div><div><b>つつみをほどく</b><span>2回・3回の計算をもどす</span></div></a>
     <a class="theme" href="gyakusan/#4"><div class="n">4</div><div><b>お話から式へ</b><span>全部の数から1箱分をもとめる</span></div></a>
+    <a class="theme" href="gyakusan/#5"><div class="n">5</div><div><b>二重のかっこをほどく</b><span>応用 · ひく数・わる数がかっこのとき</span></div></a>
+    <a class="theme" href="gyakusan/#6"><div class="n">6</div><div><b>同じ□がいくつもある式</b><span>応用 · □が何こ分あるか考えよう</span></div></a>
+    <a class="theme" href="gyakusan/#7"><div class="n">7</div><div><b>お話を逆にたどる</b><span>応用 · 何日目？ もとの数は？ 1さつ何円？</span></div></a>
     <a class="theme" href="gyakusan/#mix"><div class="n mix">★</div><div><b>ミックス</b><span>1〜4がまざって出る</span></div></a>
   </div>
   <a class="more" href="court/?unit=gyakusan">図でれんしゅう（3問） →</a>
@@ -146,7 +149,7 @@ const RallyDrive=(()=>{
 const endpoint='https://script.google.com/macros/s/AKfycbwupY34IWDZDC94bHI6R73oSvsZZsTNUGZT0zFidxW5qiHzbXOnqxW6X7hWqm4Ru6vB/exec',auth='sansu-rally/device2',names={jukeizu:{ 1: '木をそだてよう', 2: 'かけ算でかぞえよう', 3: 'たす？かける？', mix: 'ミックス' },
 suretsu:{ 1: 'ジャンプをかぞえよう', 2: '碁石をならべよう', 3: 'ひょうの「だん」と「列」', 4: '分数の数列', mix: 'ミックス' },
 bunsu:{ 1: '帯分数の計算', 2: '「1」がわかっている（かける）', 3: '「1」をもとめる（わる）', 4: 'かける？わる？', 5: 'えらび方（組合せ）', mix: 'ミックス' },
-gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","mix":"ミックス"},
+gyakusan:{"1":"もとにもどす","2":"ひく数・わる数","3":"つつみをほどく","4":"お話から式へ","5":"二重のかっこをほどく","6":"同じ□がいくつもある式","7":"お話を逆にたどる","mix":"ミックス"},
 kakudo:{"1":"角を作ろう","2":"一直線の角","3":"三角形の角","4":"平行線の角","5":"二等辺三角形と外角","6":"おり返しとおり目","7":"直角と角の二等分線","mix":"ミックス"},drill:{}},apps=Object.keys(names)
 const keyOf=a=>'sansu-rally/'+a+'/v1',get=k=>{try{return localStorage.getItem(k)}catch{return null}},read=k=>JSON.parse(get(k)||'{}'),put=(k,d)=>localStorage.setItem(k,JSON.stringify(d)),games=a=>read(keyOf(a)).games||[]
 let busy=null,status=get(auth)?'連携済み':'未連携・この端末に保存',again=false
