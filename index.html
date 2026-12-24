@@ -52,7 +52,7 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
 <header><div class="hin"><div class="ball" aria-hidden="true"></div><div><h1>さんすうラリー</h1><p>やりたいテーマをえらんでね</p></div></div></header>
 <main>
 <div class="quick"><h2 id="menu"><span class="sub">算数・国語</span>分野一覧</h2><a href="#history">学習記録を見る ↓</a></div>
-<nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#kokugo"><b>6</b>国語</a></nav>
+<nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#nenrei"><b>6</b>年れい算</a><a href="#kokugo"><b>7</b>国語</a></nav>
 <div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh();RallyDrive.sync(true)">更新 ↻</button></div>
 <div class="quick" style="margin:10px 0"><span data-drive role="status" style="font-size:14px">記録を確認中</span><button id="setup" onclick="document.getElementById('connect').hidden=false;document.getElementById('code').focus()">端末を連携</button></div>
 <div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に4桁の数字を入力してください。コードは10分間、1回限りです。5回間違えたら再発行してください。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="text" id="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{4}" aria-label="端末コード（数字4桁）" placeholder="数字4桁" maxlength="4" minlength="4" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
@@ -134,6 +134,17 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
   <a class="more" href="bunsu/">ぶんすうラリーのメニュー・記録 →</a>
 </section>
 
+<section class="unit" id="nenrei">
+  <a href="#menu" style="float:right;color:var(--blue);font-size:14px">一覧へ ↑</a><h3>年れい算（年齢算）</h3>
+  <div class="desc">図でれんしゅう・１セット３問</div>
+  <div class="finishCount"></div><div class="themes">
+<a class="theme" href="court/?unit=nenrei&amp;part=1"><div class="n">1</div><div><b>年れいの和と差</b><span>差はどうなる？ ２人の和は？ ３問でおさらい</span></div></a>
+<a class="theme" href="court/?unit=nenrei&amp;part=2"><div class="n">2</div><div><b>何年後？ 何年前？</b><span>２人の和は１年で２才変わる</span></div></a>
+<a class="theme" href="court/?unit=nenrei&amp;part=3"><div class="n">3</div><div><b>線分図で年れいを求める</b><span>同じ長さを見つけて、親と子の年れいを出そう</span></div></a>
+<a class="theme" href="court/?unit=nenrei&amp;part=4"><div class="n">4</div><div><b>２つの和をくらべる</b><span>親と兄、親と弟の和から、兄弟の差を見つけよう</span></div></a>
+  </div>
+  <a class="more" href="court/?unit=nenrei">年れい算のメニュー</a>
+</section>
 <h2><span class="sub kokugo">国語</span>テーマ</h2>
 <section class="unit" id="kokugo">
   <div class="themes" style="margin-top:0">
@@ -174,7 +185,7 @@ for(let a of apps){let list=games(a),changed=false
 return ops}
 function drills(){
  let d=read('mathCourtV1'),rows=games('drill')
- for(let i=0;i<12;i++){
+ for(let i=0;i<16;i++){
  let records=rows.filter(x=>x.drill?.i===i);if(!records.length)continue
  const last=records[0],v=last.drill,sets=records.reduce((n,x)=>n+(x.drill.legacy||1),0)
  d[i]={sets,clean:last.me,miss:v.miss,hints:v.hints,review:v.review||[],date:v.date||new Date(last.t).toLocaleDateString('ja-JP')}
@@ -221,8 +232,8 @@ window.addEventListener('online',()=>sync());window.addEventListener('pageshow',
 return {sync,pair,add,games,merge,migrate,show:()=>say(status),linked:()=>!!get(auth)}
 })();
 
-const units=[["jukeizu","場合の数"],["suretsu","数列・規則性",0],["gyakusan","逆算",4],["kakudo","角度",8],["bunsu","分数の計算"]],byId=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=t=>t?new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}):'—'
-const drills=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
+const units=[["jukeizu","場合の数"],["suretsu","数列・規則性",0],["gyakusan","逆算",4],["kakudo","角度",8],["bunsu","分数の計算"],["nenrei","年れい算",12]],byId=id=>document.getElementById(id),esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),date=t=>t?new Date(t).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'}):'—'
+const drills=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角','年れいの和と差','何年後？ 何年前？','線分図で年れいを求める','２つの和をくらべる']
 let data=[],selected=-1
 function read(k){try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch{return {}}}
 function showFinished(container,list){
@@ -248,9 +259,20 @@ function refresh(){
  let items=list.flatMap(g=>g.items||[]),first=items.filter(x=>x.ok&&!x.d).length,practice=start==null?[]:drills.slice(start,start+4).map((n,j)=>({n,d:short[start+j],run:short['run'+(start+j)]}))
  let total=practice.reduce((a,x)=>a+(Number(x.d?.sets)||0),0),latest=Math.max(0,...list.map(g=>Number(g.t)||0),...practice.map(x=>Date.parse(x.d?.date)||0))
  games+=list.length;sets+=total;count+=items.length
- const progress=showFinished(byId(key),list)
+ const age=key==='nenrei'
+ const progress=age?practice.filter(x=>x.d?.sets).length+' / 4':showFinished(byId(key),list)
+ if(age){
+  byId(key).querySelector('.finishCount').textContent='図でれんしゅう '+progress+' テーマ完了'
+  byId(key).querySelectorAll('a.theme').forEach((el,i)=>{
+   let tag=el.querySelector('.finishTag'),x=practice[i],n=x.d?.sets||0
+   el.classList.toggle('finished',n>0)
+   if(!n&&!x.run){tag?.remove();return}
+   if(!tag){tag=document.createElement('em');tag.className='finishTag';el.querySelector('b').after(tag)}
+   tag.textContent=(n?'✓ 完了 '+n+'回 ':'')+(x.run?'つづきから':'')
+  })
+ }
  if(practice.length){
-  const link=byId(key).querySelector('a[href^="court/"]')
+  const link=byId(key).querySelector('a.more[href^="court/"]')
   const done=practice.filter(x=>x.d?.sets>0).length
   if(link)link.textContent='図でれんしゅう（3問） '+done+' / 4 完了 →'
  }
@@ -262,6 +284,14 @@ function refresh(){
 }
 function detail(i,focus=true){
  selected=i;let {key,name,list,items,first,practice}=data[i],p=byId('records');p.hidden=false
+ if(key==='nenrei'){
+ const entries=RallyDrive.games('drill').filter(x=>x.drill?.i>=12&&x.drill.i<=15)
+ p.innerHTML='<div class="quick"><b>年れい算の記録</b><button id="closeAge">閉じる ×</button></div><a class="more" href="#nenrei">テーマを選ぶ</a>'+
+ (entries.length?entries.slice(0,10).map(g=>'<details><summary>'+date(g.t)+'　'+esc(g.drill.title)+'　自力 '+Number(g.me)+'/3</summary>'+(g.items||[]).map(x=>'<p>'+esc(x.q)+'　'+esc(x.d||"初回正解")+'</p>').join('')+'</details>').join(''):'<p>まだ練習の記録がありません。</p>')
+ byId('closeAge').onclick=()=>{selected=-1;p.hidden=true}
+ if(focus)p.scrollIntoView({block:'nearest'})
+ return
+ }
  const labels=Array.from(byId(key).querySelectorAll('.theme b'),el=>el.textContent)
  p.innerHTML='<div class="quick"><b>'+name+'</b><button onclick="selected=-1;byId(\'records\').hidden=true">閉じる ×</button></div><div class="quick"><a href="#'+key+'">テーマを選ぶ ↓</a><a href="'+key+'/">ラリーのメニュー・記録 →</a></div>'+
  (list.length?'<p>最近のゲーム（最大10件）</p>'+list.slice().sort((a,b)=>b.t-a.t).slice(0,10).map(g=>'<details><summary>'+date(g.t)+'　'+esc(labels[g.mode==='mix'?labels.length-1:Number(g.mode)-1]||'ラリー')+'　'+esc(g.me)+' − '+esc(g.op)+'</summary>'+(g.items||[]).map(x=>'<p>'+esc(x.q)+'　'+esc(x.d||(x.ok?'初回正解':'見直し'))+'</p>').join('')+'</details>').join(''):'<p>このブラウザにはまだゲームの記録がありません。</p>')+

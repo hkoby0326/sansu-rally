@@ -7,6 +7,8 @@
 @media(max-width:850px){main{padding:0 13px 20px}.cards{gap:9px}.list{padding:5px 8px}.list button{font-size:14px;gap:5px}.box{padding:15px}.hero{padding:20px}.hero div{width:70%}.hero p{font-size:14px}h2{font-size:20px}.game{grid-template-columns:1.35fr 1fr;gap:10px}header{height:67px}}
 @media(max-width:680px){.cards,.game{grid-template-columns:1fr}.hero div{width:100%}.hero svg{opacity:.2}.cardtop svg{position:absolute;right:0;top:0;width:42%;height:100%}.list button{font-size:17px}.ask{font-size:18px}.board{margin:8px 0}.keys button{min-height:46px}.box{padding:12px}.game .box:first-child{padding-bottom:14px}header button:first-child{font-size:18px}.section{flex-wrap:wrap}body{font-size:16px}}
 body{background:#F6F4EF;color:#1B2430;font-family:"BIZ UDPGothic",sans-serif}header{background:#B4532A;color:white;border-radius:0 0 22px 22px;padding:0 16px;height:auto;min-height:76px;flex-wrap:wrap}header a{color:white;font-size:15px}header button{color:white;border-color:#ffffff70}header button:first-child,h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900}.primary,.dots .on{background:#B4532A}.board,.tag,.num{background:#FBEDE4;color:#883b1a}.display{border-color:#bc744e;background:#fffaf5}input{accent-color:#B4532A}main{max-width:900px}.single{display:block;margin:18px 0}.single .list button{font-size:18px;min-height:64px}.back{display:inline-block;color:#99431f;margin:12px 0}.cardtop{padding:15px 18px}.cardtop svg{position:absolute;right:0;top:0;width:38%;height:100%}
+.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.row h2{min-width:0}.row button,.row .tag{flex-shrink:0}
+@media(max-width:680px){.cards{grid-template-columns:1fr}.row h2{font-size:17px}.row .tag{white-space:nowrap;font-size:13px}.row{gap:6px}}
 </style><main id="root"></main>
 <script>
 const RallyDrive=(()=>{
@@ -38,7 +40,7 @@ for(let a of apps){let list=games(a),changed=false
 return ops}
 function drills(){
  let d=read('mathCourtV1'),rows=games('drill')
- for(let i=0;i<12;i++){
+ for(let i=0;i<16;i++){
  let records=rows.filter(x=>x.drill?.i===i);if(!records.length)continue
  const last=records[0],v=last.drill,sets=records.reduce((n,x)=>n+(x.drill.legacy||1),0)
  d[i]={sets,clean:last.me,miss:v.miss,hints:v.hints,review:v.review||[],date:v.date||new Date(last.t).toLocaleDateString('ja-JP')}
@@ -85,19 +87,80 @@ window.addEventListener('online',()=>sync());window.addEventListener('pageshow',
 return {sync,pair,add,games,merge,migrate,show:()=>say(status),linked:()=>!!get(auth)}
 })();
 
-const dirs=['suretsu','gyakusan','kakudo'],group=dirs.indexOf(new URLSearchParams(location.search).get('unit'))
-const $=id=>document.getElementById(id),root=$('root'),colors=['#11755d','#315fa0','#ad452c'],names=['数列・きそく','逆算（ぎゃく算）','角度'],titles=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角']
+const dirs=['suretsu','gyakusan','kakudo','nenrei'],group=dirs.indexOf(new URLSearchParams(location.search).get('unit'))
+const $=id=>document.getElementById(id),root=$('root'),colors=['#11755d','#315fa0','#ad452c'],names=['数列・きそく','逆算（ぎゃく算）','角度','年れい算'],titles=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角','年れいの和と差','何年後？ 何年前？','線分図で年れいを求める','２つの和をくらべる']
 const key='mathCourtV1';let db={},saved=true;try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{saved=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{saved=false}}
 const txt=(x,y,s,c='#153f38',z=17)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" text-anchor="middle">'+s+'</text>',svg=(s,w=460,h=180)=>'<svg viewBox="0 0 '+w+' '+h+'">'+s+'</svg>',line=(x,y,X,Y,c='#184e42',k=4)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+c+'" stroke-width="'+k+'" stroke-linecap="round"/>',circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',rep=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
 function ball(x,y,r){return '<g transform="translate('+x+' '+y+') scale('+r/30+') rotate(-27)">'+circle(0,0,30,'#d8ef58')+'<path d="M-17 -24 Q6 0 -17 24 M17 -24 Q-6 0 17 24" stroke="white" stroke-width="3" fill="none"/></g>'}
 const heroArt=svg('<g transform="rotate(-16 180 110)"><rect x="45" y="-35" width="285" height="310" rx="4" fill="#20795f" stroke="#a5d9b9" stroke-width="3"/>'+line(76,-30,76,280,'#a5d9b9',2)+line(300,-30,300,280,'#a5d9b9',2)+line(76,38,300,38,'#a5d9b9',2)+line(76,192,300,192,'#a5d9b9',2)+line(188,38,188,192,'#a5d9b9',2)+line(32,115,343,115,'white',5)+'</g><path d="M15 202 Q94 20 170 139 Q208 60 265 53" fill="none" stroke="#e5f5ae" stroke-width="3" stroke-dasharray="7 8"/>'+circle(170,139,6,'white')+ball(267,58,35),360,230)
-function art(g){return svg([rep(3,i=>'<path d="M'+(24+i*68)+' 73 q34 -85 68 0" fill="none" stroke="white" stroke-dasharray="5 4" stroke-width="2"/>')+rep(4,i=>ball(24+68*i,73,14))+txt(127,24,'＋3','white',17),rep(3,i=>'<g transform="translate('+(14+i*80)+' 26) rotate('+(i*9-9)+' 32 30)"><rect width="63" height="60" rx="12" fill="'+(i==0?'#d9f276':'#fff')+'"/>'+txt(31,40,['？','×3','＋5'][i],'#214572',25)+'</g>')+txt(128,19,'←     ←','white',20),'<path d="M52 89 A75 75 0 0 1 202 89Z" fill="#ffd0a5"/>'+rep(19,i=>{let r=i*Math.PI/18;return line(127+70*Math.cos(r),89-70*Math.sin(r),127+60*Math.cos(r),89-60*Math.sin(r),'#a64a34',2)})+line(127,89,222,89,'white')+line(127,89,167,12,'#e3ff71',5)+circle(127,89,6,'white')][g],254,108)}
+function art(g){return svg([rep(3,i=>'<path d="M'+(24+i*68)+' 73 q34 -85 68 0" fill="none" stroke="white" stroke-dasharray="5 4" stroke-width="2"/>')+rep(4,i=>ball(24+68*i,73,14))+txt(127,24,'＋3','white',17),rep(3,i=>'<g transform="translate('+(14+i*80)+' 26) rotate('+(i*9-9)+' 32 30)"><rect width="63" height="60" rx="12" fill="'+(i==0?'#d9f276':'#fff')+'"/>'+txt(31,40,['？','×3','＋5'][i],'#214572',25)+'</g>')+txt(128,19,'←     ←','white',20),'<path d="M52 89 A75 75 0 0 1 202 89Z" fill="#ffd0a5"/>'+rep(19,i=>{let r=i*Math.PI/18;return line(127+70*Math.cos(r),89-70*Math.sin(r),127+60*Math.cos(r),89-60*Math.sin(r),'#a64a34',2)})+line(127,89,222,89,'white')+line(127,89,167,12,'#e3ff71',5)+circle(127,89,6,'white'),line(40,32,116,32,'#d7f273',19)+line(40,72,116,72,'#d7f273',19)+line(143,72,214,72,'white',19)+txt(178,40,'差','white',21)][g],254,108)}
 function header(){return '<header><button onclick="home()">'+svg(ball(18,18,17),36,36).replace('<svg','<svg style="width:35px"')+'図でれんしゅう</button><a href="../">← トップへ</a><button class="small" onclick="report()">おうちの人へ</button></header>'}
 function home(){
-mode='home';root.innerHTML=header()+'<div class="section"><h2>図でれんしゅう</h2><p>1セット3問。ヒントを使って、何回でもためそう。</p></div><div class="'+(group<0?'cards':'single')+'">'+rep(3,g=>group>=0&&g!==group?'':'<article><div class="cardtop" style="background:#B4532A"><h2>'+names[g]+'</h2>'+art(g)+'</div><div class="list">'+rep(4,i=>{let j=g*4+i;return '<button onclick="start('+j+')"><span class="num">'+(db[j]?.sets?'✓':i+1)+'</span>'+titles[j]+'<b>'+(db['run'+j]?'つづき':'›')+'</b></button>'})+'<a class="back" href="../'+dirs[g]+'/">ラリーで対戦する →</a>'+(g===2?'<a class="back" href="../#kakudo">角度の応用 5〜7 を選ぶ →</a>':'')+'</div></article>')+'</div><footer><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></footer>';scrollTo(0,0);RallyDrive.show()}
+mode='home';root.innerHTML=header()+'<div class="section"><h2>図でれんしゅう</h2><p>1セット3問。ヒントを使って、何回でもためそう。</p></div><div class="'+(group<0?'cards':'single')+'">'+rep(4,g=>group>=0&&g!==group?'':'<article><div class="cardtop" style="background:#B4532A"><h2>'+names[g]+'</h2>'+art(g)+'</div><div class="list">'+rep(4,i=>{let j=g*4+i;return '<button onclick="start('+j+')"><span class="num">'+(db[j]?.sets?'✓':i+1)+'</span>'+titles[j]+'<b>'+(db['run'+j]?'つづき':'›')+'</b></button>'})+(g===3?'<a class="back" href="../#nenrei">年れい算の記録とテーマ</a>':'<a class="back" href="../'+dirs[g]+'/">ラリーで対戦する →</a>')+(g===2?'<a class="back" href="../#kakudo">角度の応用 5〜7 を選ぶ →</a>':'')+'</div></article>')+'</div><footer><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></footer>';scrollTo(0,0);RallyDrive.show()}
 const T=n=>n*(n+1)/2
+// 年れい算。左の２本の線は同じ年の２人を表す。
+function ageLesson(id,r,seed){
+ const L=[], a=7+(seed+2*r)%6, gap=24+(seed+3*r)%10, b=a+gap, sum=a+b, n=2+(seed+r)%4
+ const times=['今',n+'年後',n+'年前'],who=['子','親']
+ let story,draw,max=0,init=0,caption=''
+ const add=(q,v,h,e,unit='才')=>L.push({q,v,h,e,unit})
+ const known=i=>step>i||step===i&&ok
+ const block=(x,y,w,color,s)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="40" rx="8" fill="'+color+'"/>'+txt(x+w/2,y+27,s,'white',19)
+ const bars=(title,x,y,child,parent,footer,split=false)=>{
+   const ratio=368/y,w=split?Math.max(52,ratio*x):ratio*x
+   return svg(txt(230,23,title,'#813616',18)+txt(30,68,who[0])+txt(30,123,who[1])+
+     block(62,41,w,'#16765e',child)+
+     (split?block(62,96,w,'#16765e',child)+block(65+w,96,365-w,'#ad4825','さ　'+gap+'才'):block(62,96,368,'#2a6095',parent))+
+     txt(230,166,footer,'#713412',18))
+ }
+ const years=(back=false)=>{
+   const dir=back?-1:1
+   max=n;caption=back?'何年前か、動かしてみよう':'何年後か、動かしてみよう'
+   draw=k=>bars(k?k+(back?'年前':'年後'):'今',a+dir*k,b+dir*k,a+dir*k,b+dir*k,
+     '２人とも '+(k?(back?'−':'＋')+k:'±0')+'才')
+ }
+ if(id===12&&r===0){
+   story='今、子は'+a+'才、親は'+b+'才。２人とも毎年１才ずつ年をとります。'
+   years()
+   add('今、親と子の年れいの差（さ）は何才？',gap,'大きい方から小さい方をひこう。',b+'−'+a+'＝'+gap+'才。')
+   add(n+'年後、２人の差は何才？',gap,'図を動かすと、２人とも同じだけふえるね。',(b+n)+'−'+(a+n)+'＝'+gap+'才。何年たっても差は同じ！')
+ }else if(id===12&&r===1 || id===13&&r<2){
+   const back=id===13&&r===1,d=back?-1:1,sign=back?'−':'＋',when=times[back?2:1]
+   story='今、子は'+a+'才、親は'+b+'才です。２人の年れいの和（合計）は'+sum+'才です。'
+   years(back)
+   add(when+'の和は、今より何才'+(back?'少ない':'多い')+'？',2*n,'１人につき'+n+'才。２人分だよ。',n+'×２＝'+(n*2)+'才。２人の和は１年に２才ずつ変わるよ。')
+   add(when+'、２人の和は何才？',sum+2*n*d,'今の和から２人分を'+(back?'ひこう。':'たそう。'),sum+sign+(n*2)+'＝'+(sum+2*n*d)+'才。')
+ }else if(id===13){
+   story='今、親と子の年れいの和は'+sum+'才です。何年後に'+(sum+2*n)+'才になるかな？'
+   draw=()=>svg(txt(230,25,'２人の和', '#813616',18)+block(18,56,142,'#16765e','今 '+sum+'才')+line(177,77,283,77)+line(271,68,283,77)+line(271,86,283,77)+block(300,56,142,'#2a6095',(sum+2*n)+'才')+txt(230,134,'１年に ＋２才'))
+   add('２人の和は何才ふえる？',n*2,'あとの和から今の和をひこう。',(sum+2*n)+'−'+sum+'＝'+(2*n)+'才。')
+   add('それは今から何年後？',n,'１年に２才ずつふえるよ。',2*n+'÷２＝'+n+'年後。','年後')
+ }else if(id===15){
+   const older=2+r+seed%4,other=a+older,base=a+b
+   story='親と弟の年れいの和は'+base+'才、同じ親と兄の和は'+(base+older)+'才。'+(r===1?'弟は'+a+'才です。':r===2?'親は'+b+'才です。':'')
+   draw=()=>svg(txt(230,24,'同じ「親」の分をそろえよう','#813616')+
+     block(14,40,184,'#286195','親')+block(201,40,78,'#13745f','弟')+txt(397,67,base+'才')+
+     block(14,94,184,'#286195','親')+block(201,94,78,'#13745f','弟')+block(282,94,54,'#ae4423','差')+txt(397,121,(base+older)+'才')+
+     txt(268,163,'弟の年れい ＋ 差 ＝ 兄の年れい','#713412',17))
+   add('兄は弟より何才上？',older,'どちらの和にも同じ親がいるよ。大きな和から小さな和をひこう。',(base+older)+'−'+base+'＝'+older+'才。親の分が消えるよ。')
+   if(r===1)add('兄は今、何才？',other,'弟の年れいに差をたそう。',a+'＋'+older+'＝'+other+'才。')
+   if(r===2){add('弟は今、何才？',a,'親と弟の和から親の分をひこう。',base+'−'+b+'＝'+a+'才。')
+    add('兄と弟の年れいの和は？',a+other,'兄は弟より'+older+'才上だよ。',a+'＋（'+a+'＋'+older+'）＝'+(a+other)+'才。')}
+ }else{
+   const future=id===14&&r===2, first=future?1:0
+   story=(future?n+'年後の':'今の')+'親と子の年れいの和は'+(sum+(future?2*n:0))+'才。親は子より'+gap+'才上です。'
+   draw=()=>bars('今の和　'+(step<first&&!ok?'？':sum)+'才',a,b,known(first+1)?a:'？','',known(first)?'緑２つ分 ＝ '+a*2+'才':'緑２つ分 ＋ 差 ＝ ２人の和',true)
+   if(future)add('今の２人の和は何才？',sum,'１年もどると和は２才へるよ。',(sum+2*n)+'−'+n+'×２＝'+sum+'才。')
+   add('和から差をひくと、子２人分。何才になる？',2*a,'オレンジの部分だけをひくと、同じ長さの緑が２本になるよ。',sum+'−'+gap+'＝'+(2*a)+'才。')
+   add('今、子は何才？',a,'同じ緑２本分を、２でわろう。',2*a+'÷２＝'+a+'才。')
+   if(id===14&&r>0)add('今、親は何才？',b,'子の年れいに差をたそう。',a+'＋'+gap+'＝'+b+'才。'+a+'＋'+b+'＝'+sum+'でぴったり！')
+ }
+ return {story,L,draw,init,max,caption}
+}
+
 function lesson(id,r,seed){
+if(id>=12&&id<=15)return ageLesson(id,r,seed)
 let a=3+(seed+2*r)%6,b=2+(seed+r)%4,n=4+r+seed%2,L=[],story='',max=0,draw,init=1
 const add=(q,v,h,e,unit='',options=null)=>L.push({q,v,h,e,unit,options})
 function jumps(end,rev){max=n-1;init=0;draw=k=>svg(rep(n,i=>{let x=30+i*400/(n-1),w=400/(n-1);return (i<n-1?'<path d="M'+x+' 92 q'+w/2+' -85 '+w+' 0" fill="none" stroke="'+(i<k?'#14775d':'#bfd3c9')+'" stroke-width="3"/>'+txt(x+w/2,41,'＋'+b):'')+circle(x,98,21,i<=k?'#167960':'#d9e5de')+txt(x,104,i<2||i<=k&&i<n-1||i===n-1&&(rev||ok&&step==1)?a+i*b:'?',i<=k?'white':'#416858')+txt(x,142,rev&&i==n-1&&!(ok&&step==2)?'?番':(i+1)+'番','#586c63',13)})+txt(230,172,k+' 回ジャンプ','#12674f',15))}
@@ -155,10 +218,10 @@ function start(j,again=false){
 id=j;mode='play';if(again||!db['run'+j])db['run'+j]={id:j,r:0,seed:Math.floor(Math.random()*120),step:0,miss:0,hints:0,clean:0,review:[],used:false}
 cur=db['run'+j];cur.started??=Date.now();cur.uid??=crypto.randomUUID();cur.answers??=[];cur.notes??=[];db.active={id};loadQ()}
 function loadQ(){Q=lesson(id,cur.r,cur.seed);step=cur.step;ok=!!cur.ok;k=cur.k??Q.init;input='';msg='';help=false;save();render();scrollTo(0,0);RallyDrive.show()}
-function move(v){k=Math.max(id==8||id==0||id==3?0:1,Math.min(Q.max,+v));cur.k=k;$('figure').innerHTML=Q.draw(k);$('slide').value=k;if(id==8)$('angle').innerText=k+'°';if($('message'))$('message').innerHTML='';save()}
+function move(v){k=Math.max(id>=12||id==8||id==0||id==3?0:1,Math.min(Q.max,+v));cur.k=k;$('figure').innerHTML=Q.draw(k);$('slide').value=k;if(id==8)$('angle').innerText=k+'°';if($('message'))$('message').innerHTML='';save()}
 function render(){
 let q=Q.L[step],opt=q.options?.slice();if(opt)for(let z=0;z<(cur.seed+cur.r)%3;z++)opt.push(opt.shift())
-root.innerHTML=header()+'<div class="row"><button onclick="home()">‹ 一覧</button><h2>'+titles[id]+'</h2><span class="tag">'+(cur.r+1)+' / 3 問</span></div><div class="dots">'+rep(3,i=>'<i class="'+(i<cur.r?'on':i==cur.r?'now':'')+'"></i>')+'</div><section class="game"><div class="box"><div class="muted">'+Q.story+'</div><div class="board"><div id="figure">'+Q.draw(k)+'</div>'+(Q.max&&!ok?'<div class="row"><button aria-label="へらす" onclick="move(k-'+(id==8?10:1)+')">−</button><input type="range" id="slide" aria-label="図を動かす" min="'+([0,3,8].includes(id)?0:1)+'" max="'+Q.max+'" step="'+(id==8?10:1)+'" value="'+k+'" oninput="move(this.value)"><button aria-label="ふやす" onclick="move(k+'+(id==8?10:1)+')">＋</button></div><div class="center small">'+(id==8?'線を動かす':id==1?'だんをふやす・へらす':id==2?'組をふやす・へらす':'ボールを進める・もどす')+'</div>':'')+'</div><small>ステップ '+(step+1)+' / '+Q.L.length+'</small><p class="ask">'+q.q+'</p>'+(step?'<div class="small muted">ここまで　'+Q.L.slice(0,step).map(l=>l.v+l.unit).join(' → ')+'</div>':'')+'</div><div class="box">'+(ok?'<h2>ナイス！　'+q.v+q.unit+'</h2><div class="good">'+q.e+'</div><button class="primary wide" onclick="advance()">'+(step+1<Q.L.length?'次のステップ':cur.r==2?'結果を見る':'次の問題')+' →</button>':'<div id="message" aria-live="polite"></div>'+(opt?opt.map((s,i)=>'<button class="choice" onclick="check(\''+s+'\')">'+s+'</button>').join(''):id==8?'<div id="angle" class="display">'+k+'°</div><br><button class="primary wide" onclick="check(k)">この角で決定</button>':'<div class="display" id="answer">？ '+q.unit+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'消す',0,'⌫'].map(s=>'<button onclick="hit(\''+s+'\')">'+s+'</button>').join('')+'</div><button class="primary wide" onclick="check(input)">答え合わせ</button>')+'<div class="row" style="margin-top:14px"><button class="small" onclick="hint()">ヒント</button><button class="small" onclick="reveal()">いっしょに解く</button></div>')+'</div></section>'
+root.innerHTML=header()+'<div class="row"><button onclick="home()">‹ 一覧</button><h2>'+titles[id]+'</h2><span class="tag">'+(cur.r+1)+' / 3 問</span></div><div class="dots">'+rep(3,i=>'<i class="'+(i<cur.r?'on':i==cur.r?'now':'')+'"></i>')+'</div><section class="game"><div class="box"><div class="muted">'+Q.story+'</div><div class="board"><div id="figure">'+Q.draw(k)+'</div>'+(Q.max&&!ok?'<div class="row"><button aria-label="へらす" onclick="move(k-'+(id==8?10:1)+')">−</button><input type="range" id="slide" aria-label="図を動かす" min="'+(id>=12||[0,3,8].includes(id)?0:1)+'" max="'+Q.max+'" step="'+(id==8?10:1)+'" value="'+k+'" oninput="move(this.value)"><button aria-label="ふやす" onclick="move(k+'+(id==8?10:1)+')">＋</button></div><div class="center small">'+(Q.caption||(id==8?'線を動かす':id==1?'だんをふやす・へらす':id==2?'組をふやす・へらす':'ボールを進める・もどす'))+'</div>':'')+'</div><small>ステップ '+(step+1)+' / '+Q.L.length+'</small><p class="ask">'+q.q+'</p>'+(step?'<div class="small muted">ここまで　'+Q.L.slice(0,step).map(l=>l.v+l.unit).join(' → ')+'</div>':'')+'</div><div class="box">'+(ok?'<h2>ナイス！　'+q.v+q.unit+'</h2><div class="good">'+q.e+'</div><button class="primary wide" onclick="advance()">'+(step+1<Q.L.length?'次のステップ':cur.r==2?'結果を見る':'次の問題')+' →</button>':'<div id="message" aria-live="polite"></div>'+(opt?opt.map((s,i)=>'<button class="choice" onclick="check(\''+s+'\')">'+s+'</button>').join(''):id==8?'<div id="angle" class="display">'+k+'°</div><br><button class="primary wide" onclick="check(k)">この角で決定</button>':'<div class="display" id="answer">？ '+q.unit+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'消す',0,'⌫'].map(s=>'<button onclick="hit(\''+s+'\')">'+s+'</button>').join('')+'</div><button class="primary wide" onclick="check(input)">答え合わせ</button>')+'<div class="row" style="margin-top:14px"><button class="small" onclick="hint()">ヒント</button><button class="small" onclick="reveal()">いっしょに解く</button></div>')+'</div></section>'
 }
 function hit(v){input=v=='消す'?'':v=='⌫'?input.slice(0,-1):input.length<5?input+v:input;$('answer').innerText=(input||'？')+' '+Q.L[step].unit}
 function note(){cur.used=true;let q=Q.L[step];if(!cur.review.some(s=>s.q==q.q&&s.e==q.e))cur.review.push({q:q.q,e:q.e,story:Q.story});save()}
@@ -166,15 +229,18 @@ function tell(s){$('message').innerHTML='<div class="hint">'+s+'</div>'}
 function hint(){if(!help){cur.hints++;cur.notes.push("ヒント "+(step+1));help=true}note();tell(Q.L[step].h)}
 function reveal(){hint();let q=Q.L[step];if(Q.max)move(id==8?q.v:id==2&&step==0?Q.max-1:Q.max);tell(q.h+'<br>'+q.e+'<br>答えは '+q.v+q.unit+'。自分でもためそう。')}
 function check(v){if(ok)return;let q=Q.L[step];if(v==='')return tell('数字を入れてね。');if(String(v)!=String(q.v)){cur.miss++;cur.notes.push(q.q+' '+String(v)+'（正 '+q.v+'）');note();tell((id==8?(+v<q.v?'もう少し大きく。':'もう少し小さく。'):id==0&&!step&&+v==q.v+1?'丸の数と、間の数をくらべよう。':'もう一度考えよう。')+' '+q.h);if($('answer'))hit('消す');return}
-ok=cur.ok=true;if(id==1||id==0||id==3||id==2&&step>0)cur.k=k=Q.max;save();render()}
+ok=cur.ok=true;if(id==1||id==0||id==3||id==2&&step>0||id>=12&&Q.max&&(step>0||id===13||cur.r===1))cur.k=k=Q.max;save();render()}
 function advance(){if(!ok)return;cur.ok=false;if(++cur.step<Q.L.length)return loadQ()
-cur.answers.push({s:id+1,sn:titles[id],q:Q.story+' '+Q.L.map(x=>x.q).join(' '),ok:!cur.used,d:cur.notes.join('・')});cur.notes=[];
+cur.answers.push({s:id+1,sn:titles[id],q:Q.story+' '+Q.L.map(x=>x.q).join(' '),ok:!cur.used,d:cur.notes.join('・'),...(id>=12?{solution:Q.L.map(l=>l.e).join(' ')}:{})});cur.notes=[];
 if(!cur.used)cur.clean++;cur.used=false;cur.step=0;delete cur.k;if(++cur.r<3)return loadQ()
 RallyDrive.add({id:cur.uid,t:Date.now(),mode:String(id),me:cur.clean,op:3-cur.clean,opp:'3問練習',sec:Math.round((Date.now()-cur.started)/1000),items:cur.answers,drill:{i:id,title:titles[id],miss:cur.miss,hints:cur.hints,review:cur.review}})
 db[id]={sets:(db[id]?.sets||0)+1,clean:cur.clean,miss:cur.miss,hints:cur.hints,review:cur.review,date:new Date().toLocaleDateString('ja-JP')};delete db['run'+id];delete db.active;save();mode='done'
-root.innerHTML=header()+'<div class="summary box center">'+svg(ball(120,40,32),240,84).replace('<svg','<svg style="height:100px"')+'<h1>3問クリア！</h1><p>'+titles[id]+'を最後までできたね。</p><p>ヒントなしで一度でできた問題　'+cur.clean+' / 3</p><button class="primary wide" onclick="home()">れんしゅうにもどる</button><p><button onclick="start(id,true)">数字を変えてもう一度</button></p></div>';scrollTo(0,0);RallyDrive.show()}
+root.innerHTML=header()+'<div class="summary box center">'+svg(ball(120,40,32),240,84).replace('<svg','<svg style="height:100px"')+'<h1>3問クリア！</h1><p>'+titles[id]+'を最後までできたね。</p><p>ヒントなしで一度でできた問題　'+cur.clean+' / 3</p><p data-drive class="small"></p><button class="primary wide" onclick="home()">れんしゅうにもどる</button><p><button onclick="start(id,true)">数字を変えてもう一度</button></p></div>';scrollTo(0,0);RallyDrive.show()}
 function report(){mode='report';mode='report';root.innerHTML=header()+'<div class="box summary"><h2>練習の記録</h2><p>各コースの直近のセットです。「自力」は全ステップをヒントなしで初回正解した問題数です。途中のコースは一覧から再開できます。</p>'+titles.map((s,i)=>{let d=db[i],u=db['run'+i];return '<div class="row"><button onclick="start('+i+')">'+s+'</button><small>'+(u?'途中 '+u.r+'/3問　':'')+(d?d.date+'　累計'+d.sets+'セット<br>自力 '+d.clean+'/3　誤答 '+d.miss+'回　ヒント '+d.hints+'回':u?'':'未プレイ')+'</small></div>'+[u,d].map(x=>x?.review?.length?'<details><summary>'+(x===u?'練習中':'前回')+'の見直し</summary>'+x.review.map(v=>'<p class="small">'+v.story+'<br>'+v.q+'<br>'+v.e+'</p>').join('')+'</details>':'').join('')}).join('')+'<p class="small"><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></p><button onclick="home()">もどる</button></div>';scrollTo(0,0);RallyDrive.show()}
-addEventListener('rally-updated',()=>{const synced=JSON.parse(localStorage.getItem(key)||'{}');for(let i=0;i<12;i++)if(synced[i])db[i]=synced[i];if(mode==='home')home();else if(mode==='report')report();RallyDrive.show()})
+addEventListener('rally-updated',()=>{const synced=JSON.parse(localStorage.getItem(key)||'{}');for(let i=0;i<16;i++)if(synced[i])db[i]=synced[i];if(mode==='home')home();else if(mode==='report')report();RallyDrive.show()})
 try{RallyDrive.migrate()}catch{}
-home();RallyDrive.sync()
+const part=new URLSearchParams(location.search).get('part')
+if(group===3)document.title='年れい算｜さんすうラリー'
+if(group===3&&/^[1-4]$/.test(part))start(11+Number(part));else home()
+RallyDrive.sync()
 </script></html>
