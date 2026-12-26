@@ -25,7 +25,7 @@ header p{margin:0;font-size:14px;opacity:.9}
 main{max-width:820px;margin:0 auto}
 h2{font-family:"Zen Maru Gothic",sans-serif;font-size:21px;margin:26px 0 4px;display:flex;align-items:center;gap:8px}
 h2 .sub{font-size:12px;font-weight:700;color:#fff;background:var(--court);border-radius:999px;padding:2px 10px}
-h2 .sub.kokugo{background:var(--blue)}
+
 .unit{background:var(--card);border:1px solid var(--rule);border-radius:18px;padding:16px;margin-top:12px}
 .unit h3{margin:0;font-family:"Zen Maru Gothic",sans-serif;font-size:19px}
 .unit .desc{color:var(--sub);font-size:14px;margin-top:2px}
@@ -51,8 +51,9 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
 <body>
 <header><div class="hin"><div class="ball" aria-hidden="true"></div><div><h1>さんすうラリー</h1><p>やりたいテーマをえらんでね</p></div></div></header>
 <main>
-<div class="quick"><h2 id="menu"><span class="sub">算数・国語</span>分野一覧</h2><a href="#history">学習記録を見る ↓</a></div>
-<nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#nenrei"><b>6</b>年れい算</a><a href="#kokugo"><b>7</b>国語</a></nav>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;max-width:920px;margin:auto;font-size:14px;font-weight:700;color:#164d50"><a style="display:inline-flex;align-items:center;min-height:44px;padding:0 12px;background:#e5f5ef;border-radius:14px;color:#11544b;text-decoration:none" href="https://kouki-quest-court.localsquirrel32.chatgpt.site/" rel="noreferrer">← KOUKI QUEST にもどる</a><span>算数</span></div>
+<div class="quick"><h2 id="menu"><span class="sub">算数</span>分野一覧</h2><a href="#history">学習記録を見る ↓</a></div>
+<nav class="jump" aria-label="分野一覧"><a href="#jukeizu"><b>1</b>場合の数</a><a href="#suretsu"><b>2</b>数列・規則性</a><a href="#gyakusan"><b>3</b>逆算</a><a href="#kakudo"><b>4</b>角度</a><a href="#bunsu"><b>5</b>分数の計算</a><a href="#nenrei"><b>6</b>年れい算</a></nav>
 <div class="quick"><h2 id="history">これまでの算数の記録</h2><button onclick="refresh();RallyDrive.sync(true)">更新 ↻</button></div>
 <div class="quick" style="margin:10px 0"><span data-drive role="status" style="font-size:14px">記録を確認中</span><button id="setup" onclick="document.getElementById('connect').hidden=false;document.getElementById('code').focus()">端末を連携</button></div>
 <div class="unit" id="connect" hidden><b>Google ドライブと連携</b><p class="note">パソコンで「さんすうラリー記録」を開き、上のメニューで「ラリー連携」→「端末コードを発行」。この端末に4桁の数字を入力してください。コードは10分間、1回限りです。5回間違えたら再発行してください。保存済みの記録も同期します。</p><form id="pairForm" class="quick"><input type="text" id="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{4}" aria-label="端末コード（数字4桁）" placeholder="数字4桁" maxlength="4" minlength="4" style="font-size:18px;max-width:100%;padding:9px" required><button type="submit">連携する</button><button type="button" onclick="byId('connect').hidden=true">閉じる</button></form></div><div id="stats"></div>
@@ -145,13 +146,7 @@ a.theme.finished,button.mode.finished{background:#eef9f2;border-color:#62a484}
   </div>
   <a class="more" href="court/?unit=nenrei">年れい算のメニュー</a>
 </section>
-<h2><span class="sub kokugo">国語</span>テーマ</h2>
-<section class="unit" id="kokugo">
-  <div class="themes" style="margin-top:0">
-    <a class="theme" href="../kanji-rally/"><div class="n k">漢</div><div><b>かんじラリー</b><span>漢字の読み・意味クイズ</span></div></a>
-    <a class="theme" href="../kotoba-rally/"><div class="n k">言</div><div><b>ことばラリー</b><span>ことばの意味クイズ</span></div></a>
-  </div>
-</section>
+
 
 <a class="more" href="#menu">↑ 分野一覧へもどる</a>
 </main>
