@@ -40,7 +40,7 @@ for(let a of apps){let list=games(a),changed=false
 return ops}
 function drills(){
  let d=read('mathCourtV1'),rows=games('drill')
- for(let i=0;i<16;i++){
+ for(let i=0;i<19;i++){
  let records=rows.filter(x=>x.drill?.i===i);if(!records.length)continue
  const last=records[0],v=last.drill,sets=records.reduce((n,x)=>n+(x.drill.legacy||1),0)
  d[i]={sets,clean:last.me,miss:v.miss,hints:v.hints,review:v.review||[],date:v.date||new Date(last.t).toLocaleDateString('ja-JP')}
@@ -88,7 +88,7 @@ return {sync,pair,add,games,merge,migrate,show:()=>say(status),linked:()=>!!get(
 })();
 
 const dirs=['suretsu','gyakusan','kakudo','nenrei'],group=dirs.indexOf(new URLSearchParams(location.search).get('unit'))
-const $=id=>document.getElementById(id),root=$('root'),colors=['#11755d','#315fa0','#ad452c'],names=['数列・きそく','逆算（ぎゃく算）','角度','年れい算'],titles=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角','年れいの和と差','何年後？ 何年前？','線分図で年れいを求める','２つの和をくらべる']
+const $=id=>document.getElementById(id),root=$('root'),colors=['#11755d','#315fa0','#ad452c'],names=['数列・きそく','逆算（ぎゃく算）','角度','年れい算'],titles=['ジャンプの数','三角と四角の石','分数のグループ','何番目かな？','もとにもどす','ひく数・わる数','つつみをほどく','お話から式へ','角を作ろう','一直線の角','三角形の角','平行線の角','年れいの和と差','何年後？ 何年前？','線分図で年れいを求める','２つの和をくらべる','直角の重なり','交わる線と外の角','直角の残りと向かい合う角']
 const key='mathCourtV1';let db={},saved=true;try{db=JSON.parse(localStorage.getItem(key)||'{}')}catch{saved=false}
 function save(){try{localStorage.setItem(key,JSON.stringify(db))}catch{saved=false}}
 const txt=(x,y,s,c='#153f38',z=17)=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+z+'" text-anchor="middle">'+s+'</text>',svg=(s,w=460,h=180)=>'<svg viewBox="0 0 '+w+' '+h+'">'+s+'</svg>',line=(x,y,X,Y,c='#184e42',k=4)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" fill="none" stroke="'+c+'" stroke-width="'+k+'" stroke-linecap="round"/>',circle=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>',rep=(n,f)=>Array.from({length:n},(_,j)=>f(j)).join('')
@@ -97,7 +97,7 @@ const heroArt=svg('<g transform="rotate(-16 180 110)"><rect x="45" y="-35" width
 function art(g){return svg([rep(3,i=>'<path d="M'+(24+i*68)+' 73 q34 -85 68 0" fill="none" stroke="white" stroke-dasharray="5 4" stroke-width="2"/>')+rep(4,i=>ball(24+68*i,73,14))+txt(127,24,'＋3','white',17),rep(3,i=>'<g transform="translate('+(14+i*80)+' 26) rotate('+(i*9-9)+' 32 30)"><rect width="63" height="60" rx="12" fill="'+(i==0?'#d9f276':'#fff')+'"/>'+txt(31,40,['？','×3','＋5'][i],'#214572',25)+'</g>')+txt(128,19,'←     ←','white',20),'<path d="M52 89 A75 75 0 0 1 202 89Z" fill="#ffd0a5"/>'+rep(19,i=>{let r=i*Math.PI/18;return line(127+70*Math.cos(r),89-70*Math.sin(r),127+60*Math.cos(r),89-60*Math.sin(r),'#a64a34',2)})+line(127,89,222,89,'white')+line(127,89,167,12,'#e3ff71',5)+circle(127,89,6,'white'),line(40,32,116,32,'#d7f273',19)+line(40,72,116,72,'#d7f273',19)+line(143,72,214,72,'white',19)+txt(178,40,'差','white',21)][g],254,108)}
 function header(){return '<header><button onclick="home()">'+svg(ball(18,18,17),36,36).replace('<svg','<svg style="width:35px"')+'図でれんしゅう</button><a href="../">← トップへ</a><button class="small" onclick="report()">おうちの人へ</button></header>'}
 function home(){
-mode='home';root.innerHTML=header()+'<div class="section"><h2>図でれんしゅう</h2><p>1セット3問。ヒントを使って、何回でもためそう。</p></div><div class="'+(group<0?'cards':'single')+'">'+rep(4,g=>group>=0&&g!==group?'':'<article><div class="cardtop" style="background:#B4532A"><h2>'+names[g]+'</h2>'+art(g)+'</div><div class="list">'+rep(4,i=>{let j=g*4+i;return '<button onclick="start('+j+')"><span class="num">'+(db[j]?.sets?'✓':i+1)+'</span>'+titles[j]+'<b>'+(db['run'+j]?'つづき':'›')+'</b></button>'})+(g===3?'<a class="back" href="../#nenrei">年れい算の記録とテーマ</a>':'<a class="back" href="../'+dirs[g]+'/">ラリーで対戦する →</a>')+(g===2?'<a class="back" href="../#kakudo">角度の応用 5〜7 を選ぶ →</a>':'')+'</div></article>')+'</div><footer><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></footer>';scrollTo(0,0);RallyDrive.show()}
+mode='home';root.innerHTML=header()+'<div class="section"><h2>図でれんしゅう</h2><p>1セット3問。ヒントを使って、何回でもためそう。</p></div><div class="'+(group<0?'cards':'single')+'">'+rep(4,g=>group>=0&&g!==group?'':'<article><div class="cardtop" style="background:#B4532A"><h2>'+names[g]+'</h2>'+art(g)+'</div><div class="list">'+rep(g===2?7:4,i=>{let j=i>=4?12+i:g*4+i;return '<button onclick="'+(j>=16?'rulerIntro':'start')+'('+j+')"><span class="num">'+(db[j]?.sets?'✓':j>=16?'ABC'[j-16]:i+1)+'</span>'+(j>=16?'三角定規・':'')+titles[j]+'<b>'+(db['run'+j]?'つづき':'›')+'</b></button>'})+(g===3?'<a class="back" href="../#nenrei">年れい算の記録とテーマ</a>':'<a class="back" href="../'+dirs[g]+'/">ラリーで対戦する →</a>')+(g===2?'<a class="back" href="../#kakudo">角度の応用 5〜7 を選ぶ →</a>':'')+'</div></article>')+'</div><footer><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></footer>';scrollTo(0,0);RallyDrive.show()}
 const T=n=>n*(n+1)/2
 // 年れい算。左の２本の線は同じ年の２人を表す。
 function ageLesson(id,r,seed){
@@ -159,7 +159,59 @@ function ageLesson(id,r,seed){
  return {story,L,draw,init,max,caption}
 }
 
+// 三角定規：角度は右向きから反時計回りに測る
+function rulerLesson(type,r,seed,example=false){
+ const v=example?[130,70,64][type]:[[120,125,135,140,128,132],[60,65,68,72,74,63],[60,65,62,68,58,66]][type][(seed+r*2)%6]
+ const blue='#195baf',green='#007259',red='#aa3218',ink='#193843'
+ const at=([x,y],a,d)=>[x+d*Math.cos(a*Math.PI/180),y-d*Math.sin(a*Math.PI/180)]
+ const tri=(a,b,c,color)=>'<polygon points="'+[a,b,c].join(' ')+'" fill="'+color+'" fill-opacity=".09" stroke="'+color+'" stroke-width="3" stroke-linejoin="round"/>'
+ const label=(p,s,c=ink,size=17)=>'<g stroke="white" stroke-width="4" paint-order="stroke" font-weight="800">'+txt(p[0],p[1]+5,s,c,size)+'</g>'
+ const wedge=(p,a,b,d,c)=>'<path d="M'+p+' L'+at(p,a,d)+' A'+d+' '+d+' 0 0 0 '+at(p,b,d)+' Z" stroke="'+c+'" stroke-width="1.6" fill="'+c+'" fill-opacity=".19"/>'
+ const square=(p,a,c)=>'<polyline points="'+[at(p,a,14),at(p,a+45,14*Math.SQRT2),at(p,a+90,14)].join(' ')+'" stroke="'+c+'" stroke-width="2" fill="none"/>'
+ let L=[],story,draw
+ const ask=(q,v,h,e)=>L.push({q,v,h,e,unit:'°'})
+ const mark=(i,p,a,b,d,t)=>{const current=r===2&&!example?2:step,done=example||i<current||i===current&&ok
+ if(i>current||r===2&&!example&&i<2)return ''
+ return wedge(p,a,b,d,done?green:red)+label(at(p,(a+b)/2,t),done?L[i].v+'°':'？',done?green:red,18)}
+ if(type===0){
+ const A=[193,212],b=v-90
+ story='青と緑の直角が、点Aで重なったよ。外がわの線から線までが '+v+'°。'
+ ask('青と緑の直角を、重なりもそのまま足すと何度？',180,'直角はどちらも90°。','90° ＋ 90° ＝ 180°。重なりを2回数えたよ。')
+ ask('青の直角のうち、緑の外に出ている右の部分は？',b,'全体から緑の直角を引こう。',v+'° − 90° ＝ '+b+'°。これが青だけの部分。')
+ ask('青と緑が重なった角は何度？',180-v,'青の直角から、青だけの部分を引こう。','90° − '+b+'° ＝ '+(180-v)+'°。直角2つの合計から全体を引いても同じだよ。')
+ draw=()=>svg(tri(A,at(A,0,216),at(A,90,125),blue)+tri(A,at(A,b,171),at(A,v,171),green)+square(A,0,blue)+square(A,b,green)+label([181,232],'A')+
+ '<path d="M'+at(A,0,179)+' A179 179 0 0 0 '+at(A,v,179)+'" fill="none" stroke="'+ink+'" stroke-dasharray="5 4" stroke-width="2"/>'+label(at(A,v/2,180),v+'°')+
+ (r!==2&&!example&&!step?label([315,223],'青 90°',blue)+label([58,179],'緑 90°',green):'')+mark(1,A,0,b,57,86)+mark(2,A,b,90,43,73),440,250)
+ }else if(type===1){
+ const B=[163,240],a=135-v,P=[163-80/Math.tan(v*Math.PI/180),160],D=[335,160],h=Math.tan(Math.PI/6),m=Math.tan(a*Math.PI/180),x=(335*h+80+163*m)/(m+h),X=[x,160-(335-x)*h]
+ story='緑の下の角は45°。左の '+v+'° と、向かい合う角は同じ大きさだよ。'
+ ask('下の小さな三角形で、右上の角は何度？',a,'左上は '+v+'°。3つの角を足すと180°。','180° − '+v+'° − 45° ＝ '+a+'°。右上と向かい合う角も '+a+'° だよ。')
+ ask('青い三角定規の右はしの角は何度？',30,'青の残りの角は90°と60°。','180° − 90° − 60° ＝ 30°。')
+ ask('交点Xの左の角は何度？',a+30,'Xの右下の三角形を見よう。外の角は、となり合わない2つの内角の和だよ。','右下の三角形の外の角だから、'+a+'° ＋ 30° ＝ '+(a+30)+'°。直角に見えても計算でたしかめよう。')
+ draw=()=>svg(tri([90,160],[90,160-245*h],D,blue)+tri(B,at(B,180-v,150),at(B,a,150*Math.SQRT2),green)+square([90,160],0,blue)+label([64,32],'60°',blue)+label([163,215],'45°',green,15)+wedge(P,180-v,180,24,ink)+label(at(P,180-v/2,42),v+'°')+label(at(X,60,18),'X')+mark(0,[163+80/m,160],180,180+a,21,32)+mark(1,D,150,180,32,63)+mark(2,X,150,180+a,20,37),410,264)
+ }else{
+ const A=[143,106],b=90-v,P=[143+96/Math.tan((30+b)*Math.PI/180),202]
+ story='緑の直角の中に '+v+'° があるよ。青の右はしは30°。交点Pの外の角を見つけよう。'
+ ask('緑の直角のうち、青のななめの線より下の部分は？',b,'緑の2本の辺の間は90°。','90° − '+v+'° ＝ '+b+'°。')
+ ask('交点Pの右上にある、三角形の内側の角は？',150-b,'三角形のほかの角は '+b+'° と30°。','180° − '+b+'° − 30° ＝ '+(150-b)+'°。')
+ ask('交点Pの左下にある、大きいほうの角は？',150-b,'右上と左下は向かい合っているよ。','向かい合う角は同じ。だから '+(150-b)+'°。小さい角の '+(30+b)+'° と合わせると180°だよ。')
+ const u=v-30,w=u-90,R=[143+96*Math.sqrt(3),202]
+ draw=()=>svg(tri(A,[143-96/Math.sqrt(3),202],R,blue)+tri(A,at(A,u,147),at(A,w,147),green)+square(A,w,green)+label([123,94],'A')+label([P[0]+21,216],'P')+label([289,179],'30°',blue)+wedge(A,-30,u,34,ink)+label(at(A,(u-30)/2,59),v+'°')+mark(0,A,w,-30,31,61)+mark(1,P,0,w+180,20,31)+mark(2,P,180,360+w,22,40),400,270)
+ }
+ if(r===2&&!example){
+ L[2].e=L.map(l=>l.e).join(' → ')
+ L[2].h=['青と緑の直角を足すと、重なりだけ2回数えているよ。','下の三角形の右上の角を求め、向かい側にうつそう。青の右はしも使うよ。','緑の90°から分かっている角を引こう。次は青の30°を使って、Pの右上を求めよう。'][type]
+ }
+ return {story,L:r===2&&!example?[L[2]]:L,draw,init:0,max:0}
+}
+function rulerIntro(j){
+ mode='example'
+ const ex=rulerLesson(j-16,0,0,true),tips=['青と緑を指でなぞろう。両方に入るところは、足すと2回数えてしまうね。','下の小さな三角形からスタート。交わった線の向かい側に、同じ大きさの角をうつそう。','直角の残りを出し、右の三角形を使おう。最後に交点の向かい側へうつすよ。']
+ root.innerHTML=header()+'<div class="box" style="max-width:670px;margin:16px auto"><div class="row"><button onclick="home()">‹ 一覧</button><span class="tag">三角定規　例題</span></div><h2>'+titles[j]+'</h2><p>'+ex.story+'</p><strong>'+tips[j-16]+'</strong><div class="board">'+ex.draw()+'</div>'+ex.L.map((l,i)=>'<p><b>'+['①','②','③'][i]+' '+l.q+'</b><br>'+l.e+'</p>').join('')+'<button class="primary wide" onclick="start('+j+')">'+(db['run'+j]?'つづきから':'練習する ・ 3問')+' →</button></div>'
+ scrollTo(0,0)
+}
 function lesson(id,r,seed){
+if(id>=16)return rulerLesson(id-16,r,seed)
 if(id>=12&&id<=15)return ageLesson(id,r,seed)
 let a=3+(seed+2*r)%6,b=2+(seed+r)%4,n=4+r+seed%2,L=[],story='',max=0,draw,init=1
 const add=(q,v,h,e,unit='',options=null)=>L.push({q,v,h,e,unit,options})
@@ -221,7 +273,7 @@ function loadQ(){Q=lesson(id,cur.r,cur.seed);step=cur.step;ok=!!cur.ok;k=cur.k??
 function move(v){k=Math.max(id>=12||id==8||id==0||id==3?0:1,Math.min(Q.max,+v));cur.k=k;$('figure').innerHTML=Q.draw(k);$('slide').value=k;if(id==8)$('angle').innerText=k+'°';if($('message'))$('message').innerHTML='';save()}
 function render(){
 let q=Q.L[step],opt=q.options?.slice();if(opt)for(let z=0;z<(cur.seed+cur.r)%3;z++)opt.push(opt.shift())
-root.innerHTML=header()+'<div class="row"><button onclick="home()">‹ 一覧</button><h2>'+titles[id]+'</h2><span class="tag">'+(cur.r+1)+' / 3 問</span></div><div class="dots">'+rep(3,i=>'<i class="'+(i<cur.r?'on':i==cur.r?'now':'')+'"></i>')+'</div><section class="game"><div class="box"><div class="muted">'+Q.story+'</div><div class="board"><div id="figure">'+Q.draw(k)+'</div>'+(Q.max&&!ok?'<div class="row"><button aria-label="へらす" onclick="move(k-'+(id==8?10:1)+')">−</button><input type="range" id="slide" aria-label="図を動かす" min="'+(id>=12||[0,3,8].includes(id)?0:1)+'" max="'+Q.max+'" step="'+(id==8?10:1)+'" value="'+k+'" oninput="move(this.value)"><button aria-label="ふやす" onclick="move(k+'+(id==8?10:1)+')">＋</button></div><div class="center small">'+(Q.caption||(id==8?'線を動かす':id==1?'だんをふやす・へらす':id==2?'組をふやす・へらす':'ボールを進める・もどす'))+'</div>':'')+'</div><small>ステップ '+(step+1)+' / '+Q.L.length+'</small><p class="ask">'+q.q+'</p>'+(step?'<div class="small muted">ここまで　'+Q.L.slice(0,step).map(l=>l.v+l.unit).join(' → ')+'</div>':'')+'</div><div class="box">'+(ok?'<h2>ナイス！　'+q.v+q.unit+'</h2><div class="good">'+q.e+'</div><button class="primary wide" onclick="advance()">'+(step+1<Q.L.length?'次のステップ':cur.r==2?'結果を見る':'次の問題')+' →</button>':'<div id="message" aria-live="polite"></div>'+(opt?opt.map((s,i)=>'<button class="choice" onclick="check(\''+s+'\')">'+s+'</button>').join(''):id==8?'<div id="angle" class="display">'+k+'°</div><br><button class="primary wide" onclick="check(k)">この角で決定</button>':'<div class="display" id="answer">？ '+q.unit+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'消す',0,'⌫'].map(s=>'<button onclick="hit(\''+s+'\')">'+s+'</button>').join('')+'</div><button class="primary wide" onclick="check(input)">答え合わせ</button>')+'<div class="row" style="margin-top:14px"><button class="small" onclick="hint()">ヒント</button><button class="small" onclick="reveal()">いっしょに解く</button></div>')+'</div></section>'
+root.innerHTML=header()+'<div class="row"><button onclick="home()">‹ 一覧</button><h2>'+titles[id]+'</h2><span class="tag">'+(cur.r+1)+' / 3 問</span></div><div class="dots">'+rep(3,i=>'<i class="'+(i<cur.r?'on':i==cur.r?'now':'')+'"></i>')+'</div><section class="game"><div class="box"><div class="muted">'+(id>=16?(cur.r===2?'自分で挑戦！ ':'')+'<button class="small" onclick="rulerIntro('+id+')">例を見る</button> ':'')+Q.story+'</div><div class="board"><div id="figure">'+Q.draw(k)+'</div>'+(Q.max&&!ok?'<div class="row"><button aria-label="へらす" onclick="move(k-'+(id==8?10:1)+')">−</button><input type="range" id="slide" aria-label="図を動かす" min="'+(id>=12||[0,3,8].includes(id)?0:1)+'" max="'+Q.max+'" step="'+(id==8?10:1)+'" value="'+k+'" oninput="move(this.value)"><button aria-label="ふやす" onclick="move(k+'+(id==8?10:1)+')">＋</button></div><div class="center small">'+(Q.caption||(id==8?'線を動かす':id==1?'だんをふやす・へらす':id==2?'組をふやす・へらす':'ボールを進める・もどす'))+'</div>':'')+'</div><small>ステップ '+(step+1)+' / '+Q.L.length+'</small><p class="ask">'+q.q+'</p>'+(step?'<div class="small muted">ここまで　'+Q.L.slice(0,step).map(l=>l.v+l.unit).join(' → ')+'</div>':'')+'</div><div class="box">'+(ok?'<h2>ナイス！　'+q.v+q.unit+'</h2><div class="good">'+q.e+'</div><button class="primary wide" onclick="advance()">'+(step+1<Q.L.length?'次のステップ':cur.r==2?'結果を見る':'次の問題')+' →</button>':'<div id="message" aria-live="polite"></div>'+(opt?opt.map((s,i)=>'<button class="choice" onclick="check(\''+s+'\')">'+s+'</button>').join(''):id==8?'<div id="angle" class="display">'+k+'°</div><br><button class="primary wide" onclick="check(k)">この角で決定</button>':'<div class="display" id="answer">？ '+q.unit+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'消す',0,'⌫'].map(s=>'<button onclick="hit(\''+s+'\')">'+s+'</button>').join('')+'</div><button class="primary wide" onclick="check(input)">答え合わせ</button>')+'<div class="row" style="margin-top:14px"><button class="small" onclick="hint()">ヒント</button><button class="small" onclick="reveal()">いっしょに解く</button></div>')+'</div></section>'
 }
 function hit(v){input=v=='消す'?'':v=='⌫'?input.slice(0,-1):input.length<5?input+v:input;$('answer').innerText=(input||'？')+' '+Q.L[step].unit}
 function note(){cur.used=true;let q=Q.L[step];if(!cur.review.some(s=>s.q==q.q&&s.e==q.e))cur.review.push({q:q.q,e:q.e,story:Q.story});save()}
@@ -237,10 +289,10 @@ RallyDrive.add({id:cur.uid,t:Date.now(),mode:String(id),me:cur.clean,op:3-cur.cl
 db[id]={sets:(db[id]?.sets||0)+1,clean:cur.clean,miss:cur.miss,hints:cur.hints,review:cur.review,date:new Date().toLocaleDateString('ja-JP')};delete db['run'+id];delete db.active;save();mode='done'
 root.innerHTML=header()+'<div class="summary box center">'+svg(ball(120,40,32),240,84).replace('<svg','<svg style="height:100px"')+'<h1>3問クリア！</h1><p>'+titles[id]+'を最後までできたね。</p><p>ヒントなしで一度でできた問題　'+cur.clean+' / 3</p><p data-drive class="small"></p><button class="primary wide" onclick="home()">れんしゅうにもどる</button><p><button onclick="start(id,true)">数字を変えてもう一度</button></p></div>';scrollTo(0,0);RallyDrive.show()}
 function report(){mode='report';mode='report';root.innerHTML=header()+'<div class="box summary"><h2>練習の記録</h2><p>各コースの直近のセットです。「自力」は全ステップをヒントなしで初回正解した問題数です。途中のコースは一覧から再開できます。</p>'+titles.map((s,i)=>{let d=db[i],u=db['run'+i];return '<div class="row"><button onclick="start('+i+')">'+s+'</button><small>'+(u?'途中 '+u.r+'/3問　':'')+(d?d.date+'　累計'+d.sets+'セット<br>自力 '+d.clean+'/3　誤答 '+d.miss+'回　ヒント '+d.hints+'回':u?'':'未プレイ')+'</small></div>'+[u,d].map(x=>x?.review?.length?'<details><summary>'+(x===u?'練習中':'前回')+'の見直し</summary>'+x.review.map(v=>'<p class="small">'+v.story+'<br>'+v.q+'<br>'+v.e+'</p>').join('')+'</details>':'').join('')}).join('')+'<p class="small"><span data-drive></span>　<a href="../#history">端末を連携・全分野の記録</a></p><button onclick="home()">もどる</button></div>';scrollTo(0,0);RallyDrive.show()}
-addEventListener('rally-updated',()=>{const synced=JSON.parse(localStorage.getItem(key)||'{}');for(let i=0;i<16;i++)if(synced[i])db[i]=synced[i];if(mode==='home')home();else if(mode==='report')report();RallyDrive.show()})
+addEventListener('rally-updated',()=>{const synced=JSON.parse(localStorage.getItem(key)||'{}');for(let i=0;i<19;i++)if(synced[i])db[i]=synced[i];if(mode==='home')home();else if(mode==='report')report();RallyDrive.show()})
 try{RallyDrive.migrate()}catch{}
 const part=new URLSearchParams(location.search).get('part')
 if(group===3)document.title='年れい算｜さんすうラリー'
-if(group===3&&/^[1-4]$/.test(part))start(11+Number(part));else home()
+if(group===2&&/^[abc]$/.test(part))rulerIntro(16+'abc'.indexOf(part));else if(group===3&&/^[1-4]$/.test(part))start(11+Number(part));else home()
 RallyDrive.sync()
 </script></html>
